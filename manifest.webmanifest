@@ -1,0 +1,19 @@
+{
+  "name": "Gabao Movies",
+  "short_name": "Gabao Movies",
+  "description": "Le cinéma gabonais en streaming : films, séries, documentaires, courts-métrages et clips.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050b08",
+  "theme_color": "#050b08",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    { "src": "assets/logo/logo-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo/logo-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/logo/logo-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

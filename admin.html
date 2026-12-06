@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Back-office · Gabao Movies</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060d0a">
+<link rel="icon" type="image/svg+xml" href="assets/logo/logo-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="adm">
+<script>document.documentElement.classList.add('js')</script>
+<div class="fx-bg" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><div class="floor"></div><div class="stars"></div></div>
+
+<!-- Connexion au back-office -->
+<section id="gate" class="gate">
+  <form class="f glass" id="fGate">
+    <div class="gate-logo"><span class="brand-spin"><img class="brand-ico" src="assets/logo/logo-icon.svg" alt="" width="84" height="84"></span></div>
+    <h1 class="logo" style="text-align:center">GABAO <b>MOVIES</b></h1>
+    <p class="kick" style="text-align:center;margin:0">Back-office · accès réservé</p>
+    <div id="gateFields"></div>
+    <p id="gateErr" class="note" style="color:#ff7a7a;margin:0" role="alert"></p>
+    <button class="btn pri">Entrer</button>
+    <a class="note" href="./" style="text-align:center">← Retour au site</a>
+  </form>
+</section>
+
+<!-- Application d'administration -->
+<div id="app" class="hide">
+  <aside class="side glass" id="side">
+    <a class="brand" href="#dash" data-sec="dash"><span class="brand-spin"><img class="brand-ico" src="assets/logo/logo-icon.svg" alt="" width="44" height="44"></span><span class="logo">GABAO <b>MOVIES</b><i></i></span></a>
+    <p class="kick side-kick">Back-office</p>
+    <nav id="secNav" aria-label="Sections du back-office"></nav>
+    <div class="side-foot"><span class="note" id="modeNote"></span><a class="btn sm" href="./" target="_blank" rel="noopener">Voir le site ↗</a><button class="btn sm" id="bOut">Se déconnecter</button></div>
+  </aside>
+  <main class="main">
+    <header class="ahead">
+      <div><h1 id="secTitle">Tableau de bord</h1><p class="note" id="secLead"></p></div>
+      <div class="ahud hud"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b id="aClock">--:--:--</b><small id="aDate"></small></span></div>
+    </header>
+    <div id="sec"></div>
+    <footer class="note afoot">Développé par Lionel Concept · 074 12 98 12 · lionelconcept1@gmail.com</footer>
+  </main>
+</div>
+
+<div id="modal"></div>
+<div id="toastBox" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/db.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
