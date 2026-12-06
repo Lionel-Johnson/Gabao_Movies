@@ -1,7 +1,7 @@
-/* Gabao Movies — données de démonstration
+/* Gabao Movies — données
    Développé par Lionel Concept
-   Tous les titres, chaînes, talents, sorties et photos ci-dessous sont des EXEMPLES
-   à remplacer par les vrais contenus (en production : fournis par l'API). */
+   Chaînes, œuvres, talents et actualités : informations réelles tirées de sources publiques (liens indiqués).
+   Restent des EXEMPLES à remplacer : services/prestataires, radios et partenaires institutionnels. */
 'use strict';
 window.GM = window.GM || {};
 (() => {
@@ -11,178 +11,228 @@ const rel = (days, h = 20, m = 0) => new Date(D0.getFullYear(), D0.getMonth(), D
 
 GM.PASS = { price: 5000, days: 30 };
 
-/* Chaînes et maisons de production (img : 'assets/mon-logo.png' pour un vrai logo) */
+/* Chaînes gabonaises RÉELLES (remplacent les chaînes d'exemple).
+   cat : cinema | music | media | art     yt / ig : liens officiels (laisser vide si le compte n'existe pas)
+   x / x_en : courte présentation       img : 'assets/mon-logo.png' pour un logo local
+   Les adresses YouTube ci-dessous ont été relevées dans un classement public des chaînes YouTube basées au Gabon
+   (vidIQ, novembre 2026) et sur Gabonreview pour Matamba Kombila. AUCUN lien Instagram n'a pu être vérifié :
+   ajoutez-les au fur et à mesure dans le champ « ig » (ex. ig:'https://www.instagram.com/nom_du_compte/'). */
 GM.CHANNELS = [
  {id:'gal',n:'Gallywood TV',c:'#000',img:'assets/gallywood-tv.jpg'},
- {id:'ogo',n:'Ogooué Films',c:'#00a65a'},
- {id:'man',n:'Mandji Prod',c:'#3a75c4'},
- {id:'oko',n:'Okoumé TV',c:'#b5651d'},
- {id:'nts',n:'Ntsame Studio',c:'#8e3b8a'},
- {id:'est',n:'Estuaire Pictures',c:'#d4a106'},
- {id:'moa',n:'Moabi Doc',c:'#2c7a6b'},
- {id:'gmz',n:'Gabao Music',c:'#e4002b'}];
+ {id:'mkb',n:'Matamba Kombila',cat:'cinema',c:'#8e3b8a',yt:'https://www.youtube.com/@MatambaKombila',ig:'',
+  x:"Réalisatrice et productrice gabonaise. Sa mini-série « Sens Dessus Dessous » (9 épisodes sur la vie de jeunes sourds-muets) est disponible gratuitement sur sa chaîne.",
+  x_en:"Gabonese director and producer. Her mini-series \"Sens Dessus Dessous\" (9 episodes about young deaf people) is available for free on her channel."},
+ {id:'ggt',n:'Gabon Télévisions',cat:'media',c:'#00a65a',yt:'https://www.youtube.com/channel/UCA-hID36ZqJxGKFOhF90Gaw',ig:'',
+  x:"Chaîne YouTube du Groupe Gabon Télévisions, groupe audiovisuel public et portail d'information du Gabon.",
+  x_en:"YouTube channel of Groupe Gabon Télévisions, Gabon's public audiovisual group and news portal."},
+ {id:'gnw',n:'Gabonews',cat:'media',c:'#3a75c4',yt:'https://www.youtube.com/@gabonewslive',ig:'',
+  x:"L'actualité du Gabon en vidéo : la chaîne gabonaise la plus vue sur YouTube.",
+  x_en:"Gabonese news in video: the most-viewed YouTube channel based in Gabon."},
+ {id:'gac',n:'Gabonactu',cat:'media',c:'#d4a106',yt:'https://www.youtube.com/@gabonactu3556',ig:'',
+  x:"Chaîne d'actualité gabonaise.",
+  x_en:"Gabonese news channel."},
+ {id:'rgb',n:'Radio Gabon',cat:'media',c:'#b5651d',yt:'https://www.youtube.com/@grouperadiogabon241',ig:'',
+  x:"Chaîne YouTube du Groupe Radio Gabon : émissions et extraits radio.",
+  x_en:"YouTube channel of Groupe Radio Gabon: radio shows and highlights."},
+ {id:'ltc',n:'Latchow',cat:'music',c:'#e4002b',yt:'https://www.youtube.com/@latchowofficiel',ig:'',
+  x:"Artiste hip-hop et afrobeat gabonais, auteur-compositeur et producteur. Clips officiels.",
+  x_en:"Gabonese hip-hop and afrobeat artist, songwriter and producer. Official music videos."}];
 
-/* Catalogue
-   k : film | serie | doc | court | clip     price : 0 = gratuit
-   v : vues cumulées · sl : ventes · r : note /10 · cast/dir/prod : identifiants de TALENTS
-   trailer : URL d'une bande-annonce (MP4/HLS) lue dans l'aperçu 30 s ; sinon aperçu animé */
+/* ===== CATALOGUE : œuvres gabonaises RÉELLES (fiches d'information) =====
+   info:true  → fiche d'information (le film n'est PAS hébergé sur Gabao Movies : pas de lecture, pas de vues ni de notes inventées)
+   src        → article ou page source des informations ;  link → lien pour regarder l'œuvre, uniquement quand il est public
+   Les affiches sont des visuels dessinés (m = ambiance, pal = couleurs) en attendant les vraies affiches.
+   Seules les informations présentes dans les sources sont indiquées : complétez les fiches au fur et à mesure. */
+const GM_GMT = 'https://gabonmediatime.com/';
+const GM_WIKI = 'https://en.wikipedia.org/wiki/Cinema_of_Gabon';
 GM.CATALOG = [
- {id:'c1',t:"Les Gardiens de l'Ogooué",k:'film',g:'Drame',y:2026,d:'1 h 48',ch:'ogo',m:'foret',pal:['#0b3d24','#02160d','#fcd116'],price:1500,top:1,v:48210,sl:3120,r:9.1,cast:['t2','t1'],dir:'t3',prod:'t4',
-  s:"Deux frères piroguiers découvrent qu'une société forestière veut détourner le fleuve. Un drame familial au cœur de la forêt gabonaise.",
-  s_en:"Two canoe-builder brothers discover that a logging company plans to divert the river. A family drama in the heart of the Gabonese forest."},
- {id:'c2',t:'Libreville by Night',k:'serie',g:'Polar',y:2026,d:'8 épisodes',ch:'man',m:'ville',pal:['#1a2350','#05070f','#3a75c4'],price:2000,top:2,v:39870,sl:2650,r:8.6,cast:['t2','t7'],dir:'t3',prod:'t4',
-  s:"Une inspectrice du quartier Louis enquête sur une série de cambriolages qui mène jusqu'aux bureaux du bord de mer.",
-  s_en:"A detective from the Louis district investigates a string of burglaries that leads to the seafront offices."},
- {id:'c3',t:'Le Masque Punu',k:'film',g:'Thriller',y:2025,d:'1 h 36',ch:'nts',m:'masque',pal:['#3b1236','#0b0410','#f2efe6'],price:1500,top:3,v:35400,sl:2410,r:8.8,cast:['t1'],dir:'t3',prod:'t9',
-  s:"Un masque ancien disparaît d'une collection privée de Franceville. Une conservatrice et un sculpteur remontent la piste.",
-  s_en:"An ancient mask vanishes from a private collection in Franceville. A curator and a sculptor follow the trail."},
- {id:'c4',t:'Mayumba, la plage des tortues',k:'doc',g:'Nature',y:2025,d:'52 min',ch:'moa',m:'ocean',pal:['#0e5a6e','#04161c','#fcd116'],price:0,top:4,v:31250,sl:0,r:8.9,cast:[],dir:'t8',prod:'t8',
-  s:"Une saison de ponte des tortues luth sur l'une des plus belles plages d'Afrique centrale.",
-  s_en:"A nesting season of leatherback turtles on one of Central Africa's most beautiful beaches."},
- {id:'c5',t:'Nkembo Kids',k:'serie',g:'Comédie',y:2026,d:'12 épisodes',ch:'oko',m:'ville',pal:['#7a3c0c','#1a0c03','#fcd116'],price:0,top:5,v:44120,sl:0,r:8.4,cast:['t7'],dir:'t3',prod:'t4',
-  s:"Quatre adolescents de Nkembo montent une radio pirate depuis le toit de leur immeuble.",
-  s_en:"Four teenagers from Nkembo set up a pirate radio station on the roof of their building."},
- {id:'c6',t:'Lambaréné Blues',k:'film',g:'Musical',y:2024,d:'1 h 52',ch:'est',m:'ocean',pal:['#163a6b','#050b18','#e4002b'],price:1000,v:22800,sl:1980,r:8.2,cast:['t5','t2'],dir:'t3',prod:'t9',
-  s:"Un guitariste revient dans sa ville natale pour sauver le vieux bar où il a appris à jouer.",
-  s_en:"A guitarist returns to his hometown to save the old bar where he learned to play."},
- {id:'c7',t:'Port-Gentil 2050',k:'film',g:'Science-fiction',y:2026,d:'1 h 41',ch:'man',m:'ville',pal:['#0b4a52','#020a0c','#00e0a0'],price:2000,v:29900,sl:2870,r:8.7,cast:['t2','t1'],dir:'t3',prod:'t4',
-  s:"La montée des eaux a transformé l'île Mandji. Une ingénieure tente de sauver la dernière digue.",
-  s_en:"Rising seas have transformed Mandji Island. An engineer fights to save the last dike."},
- {id:'c8',t:'Mon Oncle de Oyem',k:'film',g:'Comédie',y:2025,d:'1 h 29',ch:'oko',m:'foret',pal:['#5a6b0b','#141802','#fcd116'],price:0,v:40500,sl:0,r:8.0,cast:['t7'],dir:'t3',prod:'t9',
-  s:"Un oncle débarque à Libreville avec trois valises et aucune intention de repartir.",
-  s_en:"An uncle lands in Libreville with three suitcases and no intention of leaving."},
- {id:'c9',t:'Les Sœurs Mbadinga',k:'serie',g:'Saga familiale',y:2026,d:'10 épisodes',ch:'nts',m:'masque',pal:['#6b0f2a','#14030a','#fcd116'],price:2500,v:27300,sl:2240,r:9.0,cast:['t1','t7'],dir:'t3',prod:'t9',
-  s:"Trois sœurs héritent d'une entreprise de transport fluvial et d'un lourd secret.",
-  s_en:"Three sisters inherit a river transport company — and a heavy secret."},
- {id:'c10',t:"Okoumé, l'arbre roi",k:'doc',g:'Société',y:2024,d:'48 min',ch:'moa',m:'foret',pal:['#24512c','#061209','#c8e66a'],price:0,v:15400,sl:0,r:7.9,cast:[],dir:'t8',prod:'t8',
-  s:"Des pépinières aux scieries, la filière bois racontée par ceux qui la vivent.",
-  s_en:"From nurseries to sawmills, the timber industry told by those who live it."},
- {id:'c11',t:"L'Héritier de Franceville",k:'court',g:'Drame',y:2025,d:'22 min',ch:'est',m:'masque',pal:['#4a2a0a','#120a02','#3a75c4'],price:500,v:9800,sl:870,r:8.1,cast:['t2'],dir:'t3',prod:'t9',
-  s:"Un jeune mécanicien apprend qu'il est l'héritier d'un chef de village qu'il n'a jamais connu.",
-  s_en:"A young mechanic learns he is the heir of a village chief he never knew."},
- {id:'c12',t:'Akanda vu du ciel',k:'doc',g:'Nature',y:2026,d:'40 min',ch:'ogo',m:'ocean',pal:['#0d6b5a','#03170f','#ffffff'],price:0,v:18700,sl:0,r:8.5,cast:[],dir:'t8',prod:'t8',
-  s:"Mangroves, oiseaux migrateurs et pêcheurs du parc national d'Akanda filmés au drone.",
-  s_en:"Mangroves, migratory birds and fishermen of Akanda National Park, filmed by drone."},
- {id:'c13',t:'Mapane Vibes',k:'clip',g:'Afro-pop',y:2026,d:'3 min 42',ch:'gmz',m:'clip',pal:['#5b0b3f','#12020c','#fcd116'],price:0,v:61200,sl:0,r:8.8,cast:['t5'],dir:'t10',prod:'t10',
-  s:"Le clip tourné dans les ruelles de Nzeng-Ayong, entre danse, couleurs et lumières de néon.",
-  s_en:"The video shot in the alleys of Nzeng-Ayong — dance, colour and neon lights."},
- {id:'c14',t:'Ogooué Flow',k:'clip',g:'Rap',y:2026,d:'4 min 05',ch:'gmz',m:'clip',pal:['#0a3a4a','#020c10','#00e0a0'],price:0,v:52800,sl:0,r:8.3,cast:['t6'],dir:'t10',prod:'t10',
-  s:"Un rap au fil du fleuve, filmé de pirogue en pirogue au lever du soleil.",
-  s_en:"A rap ride down the river, filmed from canoe to canoe at sunrise."},
- {id:'c15',t:'Akébé Lights',k:'clip',g:'Afro-house',y:2025,d:'3 min 58',ch:'gmz',m:'clip',pal:['#1a1a5a','#04040f','#3a75c4'],price:0,v:33900,sl:0,r:8.0,cast:['t5','t6'],dir:'t10',prod:'t10',
-  s:"Une nuit de fête à Akébé, de la tombée du jour jusqu'au dernier taxi.",
-  s_en:"A party night in Akébé, from dusk to the last taxi home."}];
+ {id:'c1',info:1,hero:1,t:'Mère de cœur',k:'film',m:'masque',pal:['#3b1236','#0b0410','#f2efe6'],
+  s:"Film gabonais sacré « Kamite de Bronze » au festival RECICO 2026, à Cotonou (Bénin).",
+  s_en:"Gabonese film awarded the \"Bronze Kamite\" at the RECICO 2026 festival in Cotonou (Benin).",
+  src:GM_GMT+'recico-2026-le-film-gabonais-mere-de-coeur-sacre-kamite-de-bronze-au-benin-2/'},
+ {id:'c2',info:1,hero:1,t:'Mindoube',k:'film',y:2026,ch:'mkb',dir:'t1',m:'ville',pal:['#24512c','#061209','#c8e66a'],
+  s:"Film de Matamba Kombila qui interpelle sur les conséquences environnementales d'une décharge.",
+  s_en:"A film by Matamba Kombila about the environmental consequences of a landfill.",
+  src:GM_GMT+'mindoube-quand-nos-dechets-racontent-qui-nous-sommes-par-matamba-kombila/'},
+ {id:'c3',info:1,hero:1,t:'Afrotopia',k:'film',y:2025,dir:'t9',m:'ville',pal:['#1a2350','#05070f','#3a75c4'],
+  s:"Premier long-métrage de David Mboussou, présenté en avant-première à l'Institut français du Gabon les 27 et 29 novembre 2025, puis retenu au New York African Film Festival (avril 2026).",
+  s_en:"David Mboussou's first feature, previewed at the Institut français du Gabon on 27 and 29 November 2025, then selected for the New York African Film Festival (April 2026).",
+  src:GM_GMT+'afrotopia-le-film-gabonais-qui-veut-reveiller-les-consciences-en-avant-premiere/'},
+ {id:'c4',info:1,hero:1,t:'Bouéma',k:'film',y:2025,m:'foret',pal:['#2a4a12','#081003','#fcd116'],
+  s:"Film gabonais présenté en double avant-première avec « Akomga » le samedi 20 décembre 2025.",
+  s_en:"Gabonese film previewed alongside \"Akomga\" on Saturday 20 December 2025.",
+  src:GM_GMT+'gabon-bouema-et-akomga-la-double-avant-premiere-prevue-ce-20-decembre/'},
+ {id:'c5',info:1,t:'Akomga',k:'film',y:2025,m:'foret',pal:['#4a2a0a','#120a02','#fcd116'],
+  s:"Film gabonais présenté en double avant-première avec « Bouéma » le samedi 20 décembre 2025.",
+  s_en:"Gabonese film previewed alongside \"Bouéma\" on Saturday 20 December 2025.",
+  src:GM_GMT+'gabon-bouema-et-akomga-la-double-avant-premiere-prevue-ce-20-decembre/'},
+ {id:'c6',info:1,hero:1,t:'Le chic, le choc, l’échec',k:'serie',y:2023,m:'ville',pal:['#6b0f2a','#14030a','#fcd116'],
+  s:"Série gabonaise diffusée sur Gabon 1ère depuis le 1er janvier 2023. Sa saison 1 est diffusée à l'international par TV5Monde (convention signée le 13 septembre 2025 à Libreville), qui a aussi fait un préachat de la saison 2.",
+  s_en:"Gabonese series broadcast on Gabon 1ère since 1 January 2023. Season 1 is shown internationally by TV5Monde (agreement signed on 13 September 2025 in Libreville), which also pre-bought season 2.",
+  src:'https://www.gabonreview.com/le-chic-le-choc-lechec-sur-tv5monde-le-cinema-gabonais-entre-dans-la-cour-des-grands/'},
+ {id:'c7',info:1,t:'Koto et Kengue : les descendants',k:'film',y:2023,dir:'t10',m:'foret',pal:['#5a6b0b','#141802','#fcd116'],
+  s:"Film de Vincent Mbindzou sorti en 2023, en streaming sur TV5MONDE Afrique depuis avril 2024.",
+  s_en:"A film by Vincent Mbindzou released in 2023, streaming on TV5MONDE Afrique since April 2024.",
+  src:GM_GMT+'koto-et-kengue-les-descendants-desormais-en-streaming-sur-tv5monde-afrique/'},
+ {id:'c8',info:1,t:'Sens Dessus Dessous',k:'serie',y:2019,d:'9 épisodes',ch:'mkb',dir:'t1',m:'ville',pal:['#3b1236','#0b0410','#f2efe6'],
+  link:'https://www.youtube.com/@MatambaKombila',
+  s:"Mini-série de Matamba Kombila sur les défis, les rêves et les combats de jeunes sourds-muets gabonais. Diffusée en 2019 à la télévision nationale, elle est disponible gratuitement sur YouTube depuis mai 2025.",
+  s_en:"A mini-series by Matamba Kombila about the challenges, dreams and struggles of young deaf Gabonese people. Broadcast on national TV in 2019, it has been free on YouTube since May 2025.",
+  src:'https://www.gabonreview.com/jeunes-sourds-reves-brises-et-espoirs-tetus-la-serie-sens-dessus-dessous-arrive-sur-youtube-ok/'},
+ {id:'c9',info:1,t:'Sur les traces du dos argenté',k:'doc',y:2023,ch:'mkb',dir:'t1',m:'foret',pal:['#24512c','#061209','#c8e66a'],
+  s:"Documentaire animalier de Matamba Kombila, diffusé sur Animaux TV (janvier 2023).",
+  s_en:"A wildlife documentary by Matamba Kombila, shown on Animaux TV (January 2023).",
+  src:GM_GMT+'sur-les-traces-dos-argente-documentaire-matamba-kombila-diffusion-sur-animaux/'},
+ {id:'c10',info:1,t:'Ovi',k:'film',y:2024,dir:'t11',m:'ocean',pal:['#163a6b','#050b18','#e4002b'],
+  s:"Film gabonais de Marlène Alène sur l'histoire d'une adolescente, présenté en avant-première le 18 septembre 2024.",
+  s_en:"A Gabonese film by Marlène Alène about a teenage girl's story, previewed on 18 September 2024.",
+  src:GM_GMT+'gabon-ovi-de-marlene-alene-en-avant-premiere-ce-18-septembre/'},
+ {id:'c11',info:1,t:'Pour le meilleur et pas le pire',k:'film',y:2023,dir:'t12',m:'masque',pal:['#6b0f2a','#14030a','#fcd116'],
+  s:"Film du journaliste et réalisateur Judicaël Nzamba Nzamba, en lice au Fespaco (Burkina Faso) pour défendre les couleurs du Gabon.",
+  s_en:"A film by journalist and director Judicaël Nzamba Nzamba, selected at Fespaco (Burkina Faso) to represent Gabon.",
+  src:GM_GMT+'pour-meilleur-pas-pire-film-judicael-nzamba-nomine-fespaco/'},
+ {id:'c12',info:1,t:'Le mal ne vient pas de loin',k:'film',y:2023,dir:'t13',m:'ville',pal:['#1a1a5a','#04040f','#3a75c4'],
+  s:"Nouvelle réalisation de Melchy Obiang, présentée en avant-première le mercredi 9 août 2023.",
+  s_en:"A new film by Melchy Obiang, previewed on Wednesday 9 August 2023.",
+  src:GM_GMT+'gabon-le-mal-ne-vient-pas-de-loin-une-avant-premiere-prometteuse/'},
+ {id:'c13',info:1,t:'Les Transmetteurs',k:'film',y:2023,m:'foret',pal:['#0b3d24','#02160d','#fcd116'],
+  s:"Film produit par l'Institut gabonais de l'image et du son (IGIS), présenté en avant-première à la pergola d'Angondjé en août 2023 avec « Kidnappeur bien aimé ».",
+  s_en:"Film produced by the Institut gabonais de l'image et du son (IGIS), previewed at the Angondjé pergola in August 2023 together with \"Kidnappeur bien aimé\".",
+  src:GM_GMT+'gabon-les-transmetteurs-et-kidnappeur-bien-aime-presentes-au-public/'},
+ {id:'c14',info:1,t:'Kidnappeur bien aimé',k:'film',y:2023,m:'ville',pal:['#4a1a0a','#100503','#ff9a3a'],
+  s:"Film produit par l'Institut gabonais de l'image et du son (IGIS), présenté en avant-première à la pergola d'Angondjé en août 2023 avec « Les Transmetteurs ».",
+  s_en:"Film produced by the Institut gabonais de l'image et du son (IGIS), previewed at the Angondjé pergola in August 2023 together with \"Les Transmetteurs\".",
+  src:GM_GMT+'gabon-les-transmetteurs-et-kidnappeur-bien-aime-presentes-au-public/'},
+ {id:'c15',info:1,t:"O’balango",k:'serie',y:2024,dir:'t14',m:'ville',pal:['#0b4a52','#020a0c','#00e0a0'],
+  s:"Série de Jérémie Tchoua inspirée de faits de société, coproduite par l'IGIS. Une adaptation au cinéma a été annoncée en février 2024.",
+  s_en:"A series by Jérémie Tchoua inspired by social issues, co-produced by IGIS. A cinema adaptation was announced in February 2024.",
+  src:'https://afrique.le360.ma/culture/gabon-la-serie-obalango-bientot-adaptee-au-cinema_M6V7LFFFENGHJJWQBCF3J6VECQ/'},
+ {id:'c16',info:1,t:'Le cavaleur et les siffleurs',k:'serie',y:2024,m:'masque',pal:['#5a0b2a','#120208','#f2efe6'],
+  s:"Série gabonaise dans laquelle Tiss Warren Jazz a fait son entrée au petit écran (avril 2024).",
+  s_en:"Gabonese series in which Tiss Warren Jazz made his TV debut (April 2024).",
+  src:GM_GMT+'tiss-warren-jazz-fait-son-entree-au-petit-ecran-dans-la-serie-le-cavaleur-et-les-siffleurs/'},
+ {id:'c17',info:1,t:'Boxing Libreville',k:'doc',y:2018,dir:'t6',m:'ville',pal:['#4a1a0a','#100503','#ff9a3a'],
+  s:"Documentaire d'Amédée Pacôme Nkoulou, récompensé à plusieurs reprises.",
+  s_en:"A documentary by Amédée Pacôme Nkoulou that has won several awards.",src:GM_WIKI},
+ {id:'c18',info:1,t:'L’Ombre de Liberty',k:'film',y:2006,dir:'t4',m:'masque',pal:['#3a2a05','#0a0702','#fcd116'],
+  s:"Film réalisé en collaboration par Imunga Ivanga et Philippe Mory.",
+  s_en:"A film made in collaboration by Imunga Ivanga and Philippe Mory.",src:GM_WIKI},
+ {id:'c19',info:1,t:"The Elephant’s Balls",k:'film',y:2001,dir:'t5',m:'foret',pal:['#2a4a12','#081003','#fcd116'],
+  s:"Long-métrage de 2001 d'Henri-Joseph Koumba Bididi (titre cité d'après l'encyclopédie en anglais).",
+  s_en:"A 2001 feature film by Henri-Joseph Koumba Bididi.",src:GM_WIKI},
+ {id:'c20',info:1,t:'Dôlè',k:'film',y:2000,dir:'t4',m:'ocean',pal:['#0e5a6e','#04161c','#fcd116'],
+  s:"Premier long-métrage gabonais depuis vingt ans, réalisé par Imunga Ivanga. Il a reçu des prix aux festivals de Carthage, de Cannes et de Milan.",
+  s_en:"The first Gabonese feature film in two decades, directed by Imunga Ivanga. It won awards at the Carthage, Cannes and Milan festivals.",src:GM_WIKI},
+ {id:'c21',info:1,t:'Ilombe',k:'film',y:1978,dir:'t19',m:'masque',pal:['#4a2a0a','#120a02','#d4a106'],
+  s:"Film de Charles Mensah, tourné à l'époque où le président Omar Bongo et son épouse encourageaient le cinéma.",
+  s_en:"A film by Charles Mensah, made when President Omar Bongo and his wife were encouraging filmmaking.",src:GM_WIKI},
+ {id:'c22',info:1,t:'Les tams-tams se sont tus',k:'film',y:1972,dir:'t7',m:'foret',pal:['#5a6b0b','#141802','#fcd116'],
+  s:"Film de Philippe Mory soutenu par la télévision nationale.",
+  s_en:"A film by Philippe Mory supported by the national television company.",src:GM_WIKI},
+ {id:'c23',info:1,t:'Carrefour humain',k:'film',y:1969,dir:'t8',m:'ville',pal:['#1a2350','#05070f','#3a75c4'],
+  s:"Film de Pierre-Marie Dong soutenu par la télévision nationale.",
+  s_en:"A film by Pierre-Marie Dong supported by the national television company.",src:GM_WIKI},
+ {id:'c24',info:1,t:'La Cage (The Cage)',k:'film',y:1963,dir:'t7',m:'masque',pal:['#3b1236','#0b0410','#f2efe6'],
+  s:"Long-métrage coproduit avec l'aide de Philippe Mory, présenté au Festival de Cannes 1963.",
+  s_en:"A feature film co-produced with the help of Philippe Mory, entered at the 1963 Cannes Film Festival.",src:GM_WIKI}];
 
-/* Talents : acteurs, réalisateurs, producteurs, artistes
-   role : actor | actress | director | producer | artist      img : 'assets/talents/nom.jpg' pour une vraie photo
-   hair : forme de la silhouette d'exemple (short | afro | long | cap | wrap) */
+/* ===== TALENTS : personnalités RÉELLES (informations tirées des sources citées dans les fiches d'œuvres et d'actualités) =====
+   Aucun nombre d'abonnés, âge ou formation n'est affiché tant qu'il n'est pas vérifié. */
 GM.TALENTS = [
- {id:'t1',n:'Nadège Mboumba',role:'actress',city:'Libreville',since:2014,born:1991,fol:128400,hair:'long',pal:['#6b0f2a','#fcd116'],films:['c3','c9','c1','c7'],
-  awards:['Meilleure actrice · Gabao Awards 2026','Prix du jury · Festival de Masuku 2024'],train:"Conservatoire national des arts, Libreville",
-  bio:"Révélée au théâtre à l'Institut français de Libreville, Nadège Mboumba enchaîne les premiers rôles depuis « Le Masque Punu ». Connue pour son jeu tout en retenue, elle alterne cinéma d'auteur et séries populaires. Elle anime aussi des ateliers de jeu pour les jeunes comédiens de l'Estuaire.",
-  bio_en:"Discovered on stage at the Institut français in Libreville, Nadège Mboumba has landed lead roles since \"Le Masque Punu\". Known for her restrained acting, she moves between auteur cinema and popular series. She also runs acting workshops for young performers in the Estuaire province."},
- {id:'t2',n:'Junior Ndong Obame',role:'actor',city:'Oyem',since:2016,born:1989,fol:97300,hair:'short',pal:['#0b3d24','#00e0a0'],films:['c1','c7','c6','c11','c2'],
-  awards:['Meilleur acteur · Gabao Awards 2026'],train:"Ateliers de l'IGIS (Institut gabonais de l'image et du son)",
-  bio:"Ancien mécanicien de Oyem, Junior Ndong Obame découvre le cinéma par un casting de rue. Son rôle de piroguier dans « Les Gardiens de l'Ogooué » lui vaut une reconnaissance nationale. Il est aujourd'hui l'un des visages les plus demandés du cinéma gabonais.",
-  bio_en:"A former mechanic from Oyem, Junior Ndong Obame found cinema through a street casting call. His role as a canoe-builder in \"Les Gardiens de l'Ogooué\" earned him national recognition. He is now one of the most sought-after faces in Gabonese cinema."},
- {id:'t3',n:'Prisca Koumba',role:'director',city:'Franceville',since:2012,born:1985,fol:64500,hair:'wrap',pal:['#3b1236','#f2efe6'],films:['c1','c3','c9','c2','c7'],
-  awards:['Meilleure réalisation · Gabao Awards 2026','Étalon de bronze (court-métrage) · 2019'],train:"École de cinéma de Dakar, puis résidence à Ouagadougou",
-  bio:"Réalisatrice et scénariste, Prisca Koumba signe des récits ancrés dans les provinces du Gabon. Son style mêle suspense, traditions et regard social. Elle dirige un programme de mentorat pour les jeunes réalisatrices.",
-  bio_en:"A director and screenwriter, Prisca Koumba tells stories rooted in Gabon's provinces. Her style blends suspense, tradition and social insight. She leads a mentoring programme for young women directors."},
- {id:'t4',n:'Serge-Alain Nzé',role:'producer',city:'Port-Gentil',since:2010,born:1980,fol:38200,hair:'cap',pal:['#1a2350','#3a75c4'],films:['c2','c7','c1','c5'],
-  awards:['Producteur de l\'année · Gabao Awards 2025'],train:"Gestion de projets audiovisuels, Paris",
-  bio:"Fondateur de Mandji Prod, Serge-Alain Nzé produit séries et longs-métrages pour la télévision et le streaming. Il défend un modèle de financement local associant annonceurs, chaînes et plateformes.",
-  bio_en:"Founder of Mandji Prod, Serge-Alain Nzé produces series and features for TV and streaming. He champions a local financing model bringing together advertisers, channels and platforms."},
- {id:'t5',n:'Mélodie Oyane',role:'artist',city:'Libreville',since:2017,born:1996,fol:214800,hair:'afro',pal:['#5b0b3f','#fcd116'],films:['c13','c15','c6'],
-  awards:['Meilleur clip · Gabao Awards 2026','Révélation afro-pop 2023'],train:"Chorale, puis studio Gabao Music",
-  bio:"Chanteuse afro-pop, Mélodie Oyane a commencé dans les chorales de Libreville avant d'exploser avec « Mapane Vibes ». Elle signe aussi la bande originale de « Lambaréné Blues », où elle fait ses débuts d'actrice.",
-  bio_en:"An afro-pop singer, Mélodie Oyane started in Libreville choirs before breaking through with \"Mapane Vibes\". She also wrote the soundtrack of \"Lambaréné Blues\", where she made her acting debut."},
- {id:'t6',n:'K-Rhyme Mintsa',role:'artist',city:'Lambaréné',since:2018,born:1998,fol:176500,hair:'cap',pal:['#0a3a4a','#00e0a0'],films:['c14','c15'],
-  awards:['Prix du public (clip) · 2025'],train:"Autodidacte",
-  bio:"Rappeur originaire de Lambaréné, K-Rhyme Mintsa raconte le fleuve, la jeunesse et les petits métiers. Ses clips tournés en pirogue cumulent des centaines de milliers de vues.",
-  bio_en:"A rapper from Lambaréné, K-Rhyme Mintsa raps about the river, youth and everyday hustles. His canoe-shot videos have racked up hundreds of thousands of views."},
- {id:'t7',n:'Grâce Ekomie',role:'actress',city:'Libreville',since:2019,born:1999,fol:88900,hair:'afro',pal:['#7a3c0c','#fcd116'],films:['c5','c8','c9','c2'],
-  awards:['Prix du public · Gabao Awards 2026'],train:"Troupe de théâtre universitaire (UOB)",
-  bio:"Humoriste et comédienne, Grâce Ekomie s'est fait connaître par ses sketches en ligne. Elle porte la série « Nkembo Kids » et la comédie « Mon Oncle de Oyem ».",
-  bio_en:"A comedian and actress, Grâce Ekomie rose to fame with her online sketches. She leads the series \"Nkembo Kids\" and the comedy \"Mon Oncle de Oyem\"."},
- {id:'t8',n:'Patrick Mouélé',role:'director',city:'Mayumba',since:2009,born:1978,fol:41200,hair:'short',pal:['#0e5a6e','#ffffff'],films:['c4','c10','c12'],
-  awards:['Meilleur documentaire · Gabao Awards 2026'],train:"Biologiste, puis formation à l'image documentaire",
-  bio:"Biologiste de formation, Patrick Mouélé filme la nature gabonaise depuis quinze ans. Ses documentaires sur les tortues luth et les mangroves sont utilisés dans les écoles.",
-  bio_en:"A biologist by training, Patrick Mouélé has filmed Gabon's wildlife for fifteen years. His documentaries on leatherback turtles and mangroves are used in schools."},
- {id:'t9',n:'Estelle Bibalou',role:'producer',city:'Libreville',since:2013,born:1984,fol:29700,hair:'long',pal:['#4a2a0a','#d4a106'],films:['c6','c11','c3','c9','c8'],
-  awards:['Productrice de l\'année · Gabao Awards 2026'],train:"Droit des médias et production",
-  bio:"À la tête d'Estuaire Pictures, Estelle Bibalou accompagne les premiers films et les courts-métrages. Elle a fait de la coproduction africaine sa spécialité.",
-  bio_en:"Head of Estuaire Pictures, Estelle Bibalou supports first features and short films. African co-production is her speciality."},
- {id:'t10',n:'Yannick Boussougou',role:'director',city:'Libreville',since:2015,born:1993,fol:52300,hair:'short',pal:['#1a1a5a','#3a75c4'],films:['c13','c14','c15'],
-  awards:['Meilleure réalisation de clip · 2025'],train:"Infographie & audiovisuel",
-  bio:"Réalisateur de clips et de publicités, Yannick Boussougou impose une esthétique néon et nocturne. Il travaille avec la plupart des artistes de Gabao Music.",
-  bio_en:"A music-video and commercials director, Yannick Boussougou is known for his neon, night-time look. He works with most Gabao Music artists."}];
+ {id:'t1',n:'Matamba Kombila',role:'director',hair:'wrap',pal:['#3b1236','#f2efe6'],films:['c2','c8','c9'],awards:[],
+  bio:"Réalisatrice et productrice gabonaise, figure du cinéma social et documentaire en Afrique centrale. Auteure de « Sens Dessus Dessous », de « Mindoube » et du documentaire « Sur les traces du dos argenté ». Sa série est disponible sur sa chaîne YouTube officielle.",
+  bio_en:"Gabonese director and producer, a leading name in social and documentary cinema in Central Africa. Author of \"Sens Dessus Dessous\", \"Mindoube\" and the documentary \"Sur les traces du dos argenté\". Her series is available on her official YouTube channel."},
+ {id:'t2',n:'Serge Abessolo',role:'actor',hair:'short',pal:['#0b3d24','#fcd116'],films:[],
+  awards:['Nommé aux Influence Awards 2023 (Abidjan)','Nommé aux Nollywood African Golden Awards 2023','Nommé à la 6e Nuit Ivoirienne du Septième Art (NISA), juin 2025'],
+  bio:"Acteur gabonais de rayonnement international, il a joué Nestor Alanga dans la série ivoirienne « Buzz » (2024).",
+  bio_en:"An internationally recognised Gabonese actor, he played Nestor Alanga in the Ivorian series \"Buzz\" (2024)."},
+ {id:'t3',n:'Jean-Claude Mpaka',role:'actor',hair:'short',pal:['#1a2350','#3a75c4'],films:[],
+  awards:['Nommé aux Nollywood African Golden Awards 2023'],
+  bio:"Acteur gabonais marquant de plusieurs productions de CANAL+, dont « Mami Wata » et « Le Futur est à nous ». Il est mentor des étudiants du programme Art'Académie.",
+  bio_en:"A Gabonese actor known for several CANAL+ productions including \"Mami Wata\" and \"Le Futur est à nous\". He mentors students of the Art'Académie programme."},
+ {id:'t4',n:'Imunga Ivanga',role:'director',hair:'short',pal:['#0e5a6e','#fcd116'],films:['c18','c20'],
+  awards:['« Dôlè » (2000) : prix aux festivals de Carthage, Cannes et Milan'],
+  bio:"Cinéaste gabonais qui signe en 2000 « Dôlè », premier long-métrage gabonais depuis vingt ans. Il a codirigé « L'Ombre de Liberty » (2006) avec Philippe Mory et a été nommé directeur général de Gabon Télévision en 2014.",
+  bio_en:"Gabonese filmmaker who directed \"Dôlè\" in 2000, the first Gabonese feature in twenty years. He co-directed \"L'Ombre de Liberty\" (2006) with Philippe Mory and became general director of Gabon Télévision in 2014."},
+ {id:'t5',n:'Henri-Joseph Koumba Bididi',role:'director',hair:'short',pal:['#2a4a12','#fcd116'],films:['c19'],awards:[],
+  bio:"Réalisateur gabonais de plusieurs courts-métrages et du long-métrage « The Elephant's Balls » (2001).",
+  bio_en:"Gabonese director of several short films and the 2001 feature \"The Elephant's Balls\"."},
+ {id:'t6',n:'Amédée Pacôme Nkoulou',role:'director',hair:'cap',pal:['#4a1a0a','#ff9a3a'],films:['c17'],
+  awards:['« Boxing Libreville » (2018) : plusieurs récompenses'],
+  bio:"Réalisateur du documentaire « Boxing Libreville » (2018), récompensé à plusieurs reprises.",
+  bio_en:"Director of the documentary \"Boxing Libreville\" (2018), which has won several awards."},
+ {id:'t7',n:'Philippe Mory',role:'actor',hair:'short',pal:['#3a2a05','#fcd116'],films:['c22','c24','c18'],awards:[],
+  bio:"Premier acteur gabonais formé professionnellement. Il a fondé la Compagnie cinématographique du Gabon en 1962 et dirigé le Centre national du cinéma à sa création en 1975. Réalisateur de « Les tams-tams se sont tus » (1972), il a aussi collaboré à « L'Ombre de Liberty » (2006).",
+  bio_en:"Gabon's first professionally trained actor. He founded the Compagnie cinématographique du Gabon in 1962 and headed the national film centre when it was created in 1975. Director of \"Les tams-tams se sont tus\" (1972), he also collaborated on \"L'Ombre de Liberty\" (2006)."},
+ {id:'t8',n:'Pierre-Marie Dong',role:'director',hair:'short',pal:['#1a2350','#3a75c4'],films:['c23'],awards:[],
+  bio:"Réalisateur de « Carrefour humain » (1969). Il a codirigé plusieurs films produits par Les Films Gabonais dans les années 1970.",
+  bio_en:"Director of \"Carrefour humain\" (1969). He co-directed several films produced by Les Films Gabonais in the 1970s."},
+ {id:'t9',n:'David Mboussou',role:'director',hair:'short',pal:['#1a2350','#3a75c4'],films:['c3'],awards:[],
+  bio:"Réalisateur gabonais. « Afrotopia » est son premier long-métrage : avant-première à l'Institut français du Gabon fin novembre 2025, puis sélection au New York African Film Festival.",
+  bio_en:"Gabonese director. \"Afrotopia\" is his first feature: previewed at the Institut français du Gabon in late November 2025, then selected for the New York African Film Festival."},
+ {id:'t10',n:'Vincent Mbindzou',role:'director',hair:'cap',pal:['#5a6b0b','#fcd116'],films:['c7'],awards:[],
+  bio:"Réalisateur du film « Koto et Kengue : les descendants » (2023), disponible en streaming sur TV5MONDE Afrique.",
+  bio_en:"Director of \"Koto et Kengue : les descendants\" (2023), streaming on TV5MONDE Afrique."},
+ {id:'t11',n:'Marlène Alène',role:'director',hair:'long',pal:['#163a6b','#e4002b'],films:['c10'],awards:[],
+  bio:"Réalisatrice du film gabonais « Ovi », présenté en avant-première le 18 septembre 2024.",
+  bio_en:"Director of the Gabonese film \"Ovi\", previewed on 18 September 2024."},
+ {id:'t12',n:'Judicaël Nzamba Nzamba',role:'director',hair:'short',pal:['#6b0f2a','#fcd116'],films:['c11'],awards:[],
+  bio:"Journaliste et réalisateur gabonais. Son film « Pour le meilleur et pas le pire » a été retenu au Fespaco, au Burkina Faso.",
+  bio_en:"Gabonese journalist and director. His film \"Pour le meilleur et pas le pire\" was selected at Fespaco in Burkina Faso."},
+ {id:'t13',n:'Melchy Obiang',role:'director',hair:'short',pal:['#1a1a5a','#3a75c4'],films:['c12'],awards:[],
+  bio:"Réalisateur gabonais de « Le mal ne vient pas de loin », présenté en avant-première le 9 août 2023.",
+  bio_en:"Gabonese director of \"Le mal ne vient pas de loin\", previewed on 9 August 2023."},
+ {id:'t14',n:'Jérémie Tchoua',role:'director',hair:'short',pal:['#0b4a52','#00e0a0'],films:['c15'],awards:[],
+  bio:"Jeune réalisateur gabonais de la série « O'balango », inspirée de faits de société, dont une adaptation au cinéma a été annoncée.",
+  bio_en:"Young Gabonese director of the series \"O'balango\", inspired by social issues, for which a cinema adaptation was announced."},
+ {id:'t15',n:'Médard Mouele',role:'actor',hair:'short',pal:['#4a2a0a','#d4a106'],films:[],awards:[],
+  bio:"Docteur et enseignant de formation, l'un des rares comédiens gabonais à traverser le temps depuis une trentaine d'années. Il a joué dans les séries « Affaires voisines », « Pango » et « Waly » de l'IGIS, et dans les films « M-001 » et « Makika contre l'humanité ».",
+  bio_en:"A doctor and teacher by training, one of the few Gabonese actors with a career spanning some thirty years. He has appeared in the IGIS series \"Affaires voisines\", \"Pango\" and \"Waly\", and in the films \"M-001\" and \"Makika contre l'humanité\"."},
+ {id:'t16',n:'Eunice-Bertrand Biyoghe',role:'actress',hair:'long',pal:['#6b0f2a','#fcd116'],films:[],awards:[],
+  bio:"Journaliste et chroniqueuse télé à l'émission « Le grand Bandja » sur Gabon 1ère, elle est aussi actrice de cinéma et a joué dans plusieurs séries gabonaises.",
+  bio_en:"A journalist and TV columnist on the show \"Le grand Bandja\" on Gabon 1ère, she is also a film actress who has appeared in several Gabonese series."},
+ {id:'t17',n:'Jardelle Oniane',role:'actress',hair:'afro',pal:['#5b0b3f','#fcd116'],films:[],awards:[],
+  bio:"Diplômée des arts, actrice et créatrice de contenus gabonaise. En mars 2026, elle a déploré l'absence d'une véritable industrie cinématographique au Gabon.",
+  bio_en:"A Gabonese arts graduate, actress and content creator. In March 2026 she lamented the lack of a real film industry in Gabon."},
+ {id:'t18',n:'Latchow',role:'artist',hair:'cap',pal:['#0a3a4a','#00e0a0'],films:[],awards:[],
+  bio:"Artiste, auteur, compositeur et producteur gabonais de hip-hop et d'afrobeat, de son vrai nom Régis Mussieliki. Il s'est fait connaître avec le groupe La Fuente avant son projet solo. Sa chaîne YouTube officielle compte parmi les plus vues du Gabon.",
+  bio_en:"Gabonese hip-hop and afrobeat artist, songwriter, composer and producer, whose real name is Régis Mussieliki. He made his name with the group La Fuente before going solo. His official YouTube channel is among the most viewed in Gabon."},
+ {id:'t19',n:'Charles Mensah',role:'director',hair:'short',pal:['#4a2a0a','#d4a106'],films:['c21'],awards:[],
+  bio:"Cinéaste gabonais, réalisateur d'« Ilombe » (1978). À la tête du Centre national du cinéma gabonais (CENACI, devenu IGIS), il a lancé au début des années 1990 une restructuration du cinéma gabonais.",
+  bio_en:"Gabonese filmmaker, director of \"Ilombe\" (1978). Heading the national film centre CENACI (later IGIS), he introduced new policies to restructure Gabonese cinema in the early 1990s."}];
 
-/* Calendrier des sorties (dates relatives à aujourd'hui en démonstration)
-   k : film | serie | clip | doc | event        ref : titre du catalogue lié (facultatif) */
-GM.RELEASES = [
- {id:'r0',at:rel(-2,18),k:'film',t:'Mon Oncle de Oyem · version restaurée',ch:'oko',ref:'c8',m:'foret',pal:['#5a6b0b','#141802','#fcd116']},
- {id:'r1',at:rel(1,19),k:'serie',t:'Nkembo Kids · saison 2, épisode 1',ch:'oko',ref:'c5',m:'ville',pal:['#7a3c0c','#1a0c03','#fcd116']},
- {id:'r2',at:rel(3,18),k:'clip',t:'Mapane Vibes (remix)',ch:'gmz',ref:'c13',m:'clip',pal:['#5b0b3f','#12020c','#fcd116']},
- {id:'r3',at:rel(6,19,30),k:'event',t:'Avant-première « Port-Gentil 2050 »',place:'Institut français, Libreville',ch:'man',ref:'c7',m:'ville',pal:['#0b4a52','#020a0c','#00e0a0']},
- {id:'r4',at:rel(9,20),k:'film',t:'Le Retour de Mbigou',ch:'est',m:'foret',pal:['#2a4a12','#081003','#fcd116'],g:'Drame',price:1500},
- {id:'r5',at:rel(11,18),k:'clip',t:'Ogooué Flow · live session',ch:'gmz',ref:'c14',m:'clip',pal:['#0a3a4a','#020c10','#00e0a0']},
- {id:'r6',at:rel(14,20),k:'doc',t:'Lopé, la savane cachée',ch:'moa',m:'foret',pal:['#4a5a12','#0e1203','#fcd116'],g:'Nature',price:0},
- {id:'r7',at:rel(18,20),k:'film',t:"Les Gardiens de l'Ogooué · version longue",ch:'ogo',ref:'c1',m:'foret',pal:['#0b3d24','#02160d','#fcd116']},
- {id:'r8',at:rel(22,19),k:'serie',t:'Libreville by Night · saison 2',ch:'man',ref:'c2',m:'ville',pal:['#1a2350','#05070f','#3a75c4']},
- {id:'r9',at:rel(27,19),k:'event',t:'Gabao Awards 2027 · cérémonie',place:'Libreville · diffusion en direct',ch:'gal',m:'masque',pal:['#3a2a05','#0a0702','#fcd116']},
- {id:'r10',at:rel(32,20),k:'film',t:'Bitam Express',ch:'man',m:'ville',pal:['#4a1a0a','#100503','#ff9a3a'],g:'Action',price:2000},
- {id:'r11',at:rel(39,18),k:'clip',t:'Nzébi Soul',ch:'gmz',m:'clip',pal:['#3a0b5b','#0a0212','#c08aff'],g:'Soul'},
- {id:'r12',at:rel(46,20),k:'film',t:'La Reine de Lastoursville',ch:'nts',m:'masque',pal:['#5a0b2a','#120208','#f2efe6'],g:'Historique',price:2000}];
+/* Calendrier, palmarès et photos « people » : vides tant qu'aucune information réelle et datée n'est ajoutée.
+   Calendrier : GM.RELEASES.push({id:'r1',at:new Date(2027,0,15,19,0).getTime(),k:'film',t:'Titre',place:'Lieu',ch:'mkb',m:'ville',pal:[...]}) */
+GM.RELEASES = [];
+GM.AWARDS = {edition:'',list:[]};
+GM.PAPARAZZI = [];
 
-/* Gabao Awards (palmarès d'exemple) : w = titre (c…) ou talent (t…) */
-GM.AWARDS = {edition:'Gabao Awards 2026',list:[
- {cat:'best_film',w:'c1'},{cat:'best_series',w:'c9'},{cat:'best_doc',w:'c4'},{cat:'best_clip',w:'c13'},
- {cat:'best_actress',w:'t1'},{cat:'best_actor',w:'t2'},{cat:'best_director',w:'t3'},{cat:'audience',w:'c5'}]};
-
-/* Paparazzi (photos d'exemple dessinées) */
-GM.PAPARAZZI = [
- {id:'p1',at:rel(-1,22),who:['t1','t3'],m:'carpet',place:'Libreville',pal:['#3a0a1a','#fcd116'],
-  t:"Nadège Mboumba et Prisca Koumba complices sur le tapis rouge",t_en:"Nadège Mboumba and Prisca Koumba share a moment on the red carpet"},
- {id:'p2',at:rel(-3,23),who:['t5'],m:'stage',place:'Akébé',pal:['#5b0b3f','#00e0a0'],
-  t:"Mélodie Oyane surprend ses fans avec un concert improvisé",t_en:"Mélodie Oyane surprises fans with a pop-up concert"},
- {id:'p3',at:rel(-5,21),who:['t2'],m:'set',place:'Port-Gentil',pal:['#0b4a52','#fcd116'],
-  t:"Junior Ndong Obame aperçu sur le tournage de nuit de « Bitam Express »",t_en:"Junior Ndong Obame spotted on the night shoot of \"Bitam Express\""},
- {id:'p4',at:rel(-6,20),who:['t6','t10'],m:'stage',place:'Lambaréné',pal:['#0a3a4a','#fcd116'],
-  t:"K-Rhyme Mintsa et Yannick Boussougou préparent un nouveau clip",t_en:"K-Rhyme Mintsa and Yannick Boussougou prepare a new video"},
- {id:'p5',at:rel(-8,19),who:['t7'],m:'carpet',place:'Libreville',pal:['#7a3c0c','#3a75c4'],
-  t:"Grâce Ekomie, élue « Prix du public », fête sa victoire",t_en:"Grâce Ekomie celebrates her Audience Award win"},
- {id:'p6',at:rel(-10,18),who:['t4','t9'],m:'set',place:'Franceville',pal:['#1a2350','#d4a106'],
-  t:"Serge-Alain Nzé et Estelle Bibalou annoncent une coproduction",t_en:"Serge-Alain Nzé and Estelle Bibalou announce a co-production"}];
-
+/* Actualités du cinéma gabonais (résumés des articles cités, avec lien vers la source) */
 GM.NEWS = [
- {at:rel(-1),c:'platform',t:'Gabao Movies ouvre ses portes aux créateurs',t_en:'Gabao Movies opens its doors to creators',
-  x:"Cinéastes et chaînes peuvent publier leurs films, séries, documentaires et clips, en accès gratuit ou payant par Mobile Money.",
-  x_en:"Filmmakers and channels can publish films, series, documentaries and music videos, free or paid via Mobile Money.",m:'ville',pal:['#0b3d24','#02160d','#fcd116']},
- {at:rel(-7),c:'call',t:'Courts-métrages 2027 : dépôt des dossiers ouvert',t_en:'Short films 2027: submissions are open',
-  x:"Les réalisateurs de moins de 35 ans peuvent proposer un court-métrage de fiction ou d'animation de 26 minutes maximum.",
-  x_en:"Directors under 35 can submit a fiction or animated short of up to 26 minutes.",m:'masque',pal:['#3b1236','#0b0410','#f2efe6']},
- {at:rel(-15),c:'shoot',t:'« Lambaréné Blues » : la suite en préparation',t_en:'"Lambaréné Blues": a sequel is in the works',
-  x:"L'équipe repère de nouveaux décors le long de l'Ogooué pour un tournage prévu à la saison sèche.",
-  x_en:"The crew is scouting new locations along the Ogooué for a dry-season shoot.",m:'ocean',pal:['#163a6b','#050b18','#e4002b']},
- {at:rel(-23),c:'training',t:'Atelier montage et étalonnage pour jeunes vidéastes',t_en:'Editing and colour-grading workshop for young videographers',
-  x:"Une semaine de pratique sur le montage, le son et l'export pour le streaming mobile.",
-  x_en:"A hands-on week of editing, sound and export for mobile streaming.",m:'foret',pal:['#5a6b0b','#141802','#fcd116']}];
-
-/* Talents des arts (role 'art', sub : catégorie de GM.ARTS) — exemples */
-GM.TALENTS.push(
- {id:'t11',n:'Jean-Rémy Moussavou',role:'art',sub:'sculpture',city:'Mouila',since:2008,born:1979,fol:23400,hair:'short',pal:['#4a3a1a','#d4a106'],films:[],works:['Le Gardien du fleuve (bois d\'okoumé)','Masques de l\'Ngounié, série de 12 pièces'],
-  awards:['Grand prix de sculpture · Biennale de Libreville 2025'],train:"École nationale d'art et de manufacture (ENAM)",
-  bio:"Sculpteur sur bois et sur pierre de Mbigou, Jean-Rémy Moussavou revisite les masques et les figures de reliquaire avec des lignes contemporaines. Ses pièces sont exposées à Libreville, Dakar et Paris.",
-  bio_en:"A wood and Mbigou-stone sculptor, Jean-Rémy Moussavou reinterprets masks and reliquary figures with contemporary lines. His work has been shown in Libreville, Dakar and Paris."},
- {id:'t12',n:'Aïcha Nguema',role:'art',sub:'peinture',city:'Libreville',since:2015,born:1992,fol:41800,hair:'wrap',pal:['#5a0b3a','#ff9a3a'],films:[],works:['Libreville, couleurs de pluie (acrylique)','Fresque du marché de Mont-Bouët'],
-  awards:['Prix jeune talent · Salon des arts plastiques 2024'],train:'Beaux-arts, Abidjan',
-  bio:"Peintre et muraliste, Aïcha Nguema couvre les murs de Libreville de fresques aux couleurs vives. Elle signe aussi les affiches de plusieurs films gabonais.",
-  bio_en:"A painter and muralist, Aïcha Nguema covers Libreville's walls with bright frescoes. She also designs posters for several Gabonese films."},
- {id:'t13',n:'Studio Okoumé Déco',role:'art',sub:'decoration',city:'Port-Gentil',since:2017,born:1988,fol:15200,hair:'cap',pal:['#0b3d3a','#00e0c0'],films:[],works:['Décor du film « Port-Gentil 2050 »','Scénographie des Gabao Awards 2026'],
-  awards:[],train:'Architecture intérieure',
-  bio:"Atelier de décoration et de scénographie : plateaux de tournage, salons, mariages et cérémonies. Mobilier en bois local et lumières sur mesure.",
-  bio_en:"A decoration and set-design studio: film sets, venues, weddings and ceremonies. Local-wood furniture and custom lighting."});
+ {at:new Date(2026,9,20,16,58).getTime(),c:'award',t:'« Mère de cœur » sacré Kamite de Bronze au RECICO 2026',t_en:'"Mère de cœur" wins the Bronze Kamite at RECICO 2026',
+  x:"Le film gabonais « Mère de cœur » a été primé au festival RECICO 2026, à Cotonou, au Bénin.",x_en:"The Gabonese film \"Mère de cœur\" won an award at the RECICO 2026 festival in Cotonou, Benin.",
+  m:'masque',pal:['#3b1236','#0b0410','#f2efe6'],src:GM_GMT+'recico-2026-le-film-gabonais-mere-de-coeur-sacre-kamite-de-bronze-au-benin-2/'},
+ {at:new Date(2026,5,12,18,58).getTime(),c:'release',t:'« Mindoube » : quand nos déchets racontent qui nous sommes',t_en:'"Mindoube": when our waste tells who we are',
+  x:"Le film « Mindoube » de Matamba Kombila interpelle sur les conséquences environnementales d'une décharge.",x_en:"Matamba Kombila's film \"Mindoube\" raises questions about the environmental consequences of a landfill.",
+  m:'ville',pal:['#24512c','#061209','#c8e66a'],src:GM_GMT+'mindoube-quand-nos-dechets-racontent-qui-nous-sommes-par-matamba-kombila/'},
+ {at:new Date(2026,3,13,13,42).getTime(),c:'festival',t:'« Afrotopia » sélectionné au New York African Film Festival',t_en:'"Afrotopia" selected for the New York African Film Festival',
+  x:"Le film de David Mboussou a été retenu dans la programmation du festival new-yorkais.",x_en:"David Mboussou's film has been selected for the New York festival's programme.",
+  m:'ville',pal:['#1a2350','#05070f','#3a75c4'],src:GM_GMT+'new-york-film-africain-afrotopia-selectionne-pour-une-projection-au-festival/'},
+ {at:new Date(2025,11,17,12,20).getTime(),c:'release',t:'« Bouéma » et « Akomga » : double avant-première le 20 décembre',t_en:'"Bouéma" and "Akomga": double preview on 20 December',
+  x:"Les cinéphiles gabonais étaient attendus le samedi 20 décembre 2025 pour la double avant-première des deux films.",x_en:"Gabonese film fans were invited on Saturday 20 December 2025 to the double preview of the two films.",
+  m:'foret',pal:['#2a4a12','#081003','#fcd116'],src:GM_GMT+'gabon-bouema-et-akomga-la-double-avant-premiere-prevue-ce-20-decembre/'},
+ {at:new Date(2025,10,26,11,56).getTime(),c:'release',t:'« Afrotopia » : avant-première à l\'Institut français du Gabon',t_en:'"Afrotopia": preview at the Institut français du Gabon',
+  x:"Les 27 et 29 novembre 2025, l'Institut français du Gabon a accueilli l'avant-première d'« Afrotopia », premier long-métrage de David Mboussou.",x_en:"On 27 and 29 November 2025, the Institut français du Gabon hosted the preview of \"Afrotopia\", David Mboussou's first feature.",
+  m:'ville',pal:['#1a2350','#05070f','#3a75c4'],src:GM_GMT+'afrotopia-le-film-gabonais-qui-veut-reveiller-les-consciences-en-avant-premiere/'},
+ {at:new Date(2025,8,13,12,0).getTime(),c:'tv',t:'« Le chic, le choc, l’échec » entre sur TV5Monde',t_en:'"Le chic, le choc, l’échec" joins TV5Monde',
+  x:"Une convention signée le 13 septembre 2025 à l'Institut français du Gabon prévoit la diffusion internationale de la saison 1 et un préachat de la saison 2 par TV5Monde.",x_en:"An agreement signed on 13 September 2025 at the Institut français du Gabon provides for international broadcast of season 1 and a pre-purchase of season 2 by TV5Monde.",
+  m:'ville',pal:['#6b0f2a','#14030a','#fcd116'],src:'https://www.gabonreview.com/le-chic-le-choc-lechec-sur-tv5monde-le-cinema-gabonais-entre-dans-la-cour-des-grands/'},
+ {at:new Date(2025,4,14,10,4).getTime(),c:'release',t:'« Sens Dessus Dessous » arrive gratuitement sur YouTube',t_en:'"Sens Dessus Dessous" arrives for free on YouTube',
+  x:"Matamba Kombila met en ligne l'intégralité de sa mini-série de 9 épisodes, du 7 au 15 mai, sur sa chaîne YouTube officielle.",x_en:"Matamba Kombila puts her full 9-episode mini-series online, from 7 to 15 May, on her official YouTube channel.",
+  m:'ville',pal:['#3b1236','#0b0410','#f2efe6'],src:'https://www.gabonreview.com/jeunes-sourds-reves-brises-et-espoirs-tetus-la-serie-sens-dessus-dessous-arrive-sur-youtube-ok/'},
+ {at:new Date(2024,3,19,12,20).getTime(),c:'tv',t:'« Koto et Kengue : les descendants » en streaming sur TV5MONDE Afrique',t_en:'"Koto et Kengue: les descendants" now streaming on TV5MONDE Afrique',
+  x:"Sorti en 2023, le film de Vincent Mbindzou est désormais disponible en streaming sur TV5MONDE Afrique.",x_en:"Released in 2023, Vincent Mbindzou's film is now available to stream on TV5MONDE Afrique.",
+  m:'foret',pal:['#5a6b0b','#141802','#fcd116'],src:GM_GMT+'koto-et-kengue-les-descendants-desormais-en-streaming-sur-tv5monde-afrique/'}];
 
 /* Arts : sous-catégories du menu déroulant (talents et inscription) */
 GM.ARTS = [['sculpture','Sculpture','Sculpture'],['peinture','Peinture','Painting'],['decoration','Décoration','Decoration'],['dessin','Dessin & illustration','Drawing & illustration'],['photo','Photographie d\'art','Art photography'],['artisanat','Artisanat d\'art (masques, vannerie)','Crafts (masks, basketry)'],['ceramique','Céramique & poterie','Ceramics & pottery'],['numerique','Art numérique','Digital art']];
@@ -218,11 +268,27 @@ GM.PROVIDERS = [
  {id:'pv6',n:'Maître Kizomba',cat:'choreo',city:'Libreville',r:4.9,pal:['#5b0b3f','#ff4fa3'],offers:{dance_wed:25000,dance_lesson:15000},x:'Ouverture de bal en 4 séances : rock, valse, kizomba ou jazz.'},
  {id:'pv7',n:'Ballet Akébé',cat:'choreo',city:'Libreville',r:4.8,pal:['#3b1236','#fcd116'],offers:{dancers:35000,choreo_create:200000},x:'Troupe de 12 danseurs pour clips, concerts et émissions TV.'}];
 
-/* Radios d'exemple (stream : URL du flux en ligne, MP3/AAC en https) */
+/* Radios gabonaises réelles.
+   stream : flux audio lu directement dans le site (https, MP3/AAC).
+   link   : page d'écoute officielle ou annuaire, ouverte dans un nouvel onglet quand aucun flux direct n'est vérifié.
+   src    : source des informations. Les radios inscrites via un compte Radio s'ajoutent automatiquement en tête. */
 GM.RADIOS = [
- {id:'rd1',n:'Gabao FM',f:'98.2',city:'Libreville',g:'Musique gabonaise · actualité culturelle',pal:['#0b3d24','#fcd116'],stream:''},
- {id:'rd2',n:'Radio Ogooué Live',f:'101.5',city:'Lambaréné',g:'Rumba, afro-pop, débats',pal:['#0a3a4a','#00e0a0'],stream:''},
- {id:'rd3',n:'Mandji Vibes',f:'95.7',city:'Port-Gentil',g:'Afro-house, hip-hop, jeunesse',pal:['#1a2350','#3a75c4'],stream:''}];
+ {id:'rd_urban',n:'Urban FM',f:'104.5',city:'Libreville',g:'Radio privée orientée jeunesse et musiques urbaines, créée en 2010.',pal:['#1a2350','#fcd116'],
+  stream:'https://studio.webradio.solutions:7013/stream',link:'https://www.surfmusic.de/radio-station/urban-fm-104-5,25166.html',src:'Music In Africa ; Surfmusic'},
+ {id:'rd_gabon',n:'Radio Gabon',f:'',city:'Libreville',g:'Radio nationale publique (RTG), en ondes depuis 1959.',pal:['#0b3d24','#fcd116'],
+  stream:'',link:'https://zeno.fm/radio/radio-gabon/',src:'Wikipedia ; Zeno.FM'},
+ {id:'rd_africa',n:'Africa Radio (ex-Africa N°1)',f:'94.5',city:'Libreville',g:'Radio panafricaine fondée à Libreville en 1981, de retour sur le 94.5.',pal:['#4a1a0a','#ff9a3a'],
+  stream:'',link:'https://streema.com/radios/Africa_No.',src:'Wikipedia ; Streema'},
+ {id:'rd_hit',n:'Hit Radio Gabon',f:'98.5',city:'Libreville',g:'Radio musicale : hits et nouveautés.',pal:['#3a0a3a','#ff4fa3'],
+  stream:'',link:'https://zeno.fm/radio/hit-radio-gabon/',src:'Music In Africa ; Zeno.FM'},
+ {id:'rd_rbn',n:'Radio Bonne Nouvelle',f:'95.5',city:'Libreville',g:'Radio chrétienne communautaire.',pal:['#0a3a4a','#00e0a0'],
+  stream:'',link:'https://onlineradiobox.com/ga/rbn/',src:'Online Radio Box'},
+ {id:'rd_top',n:'TOP FM 105.5',f:'105.5',city:'Gabon',g:'Radio généraliste.',pal:['#2a2a0a','#fcd116'],
+  stream:'',link:'https://zeno.fm/radio/top-fm-105-5/',src:'Zeno.FM'},
+ {id:'rd_ndougou',n:'Radio Ndougou',f:'98.7',city:'Gamba',g:'Radio communautaire : information et débats.',pal:['#0a2a3a','#3a75c4'],
+  stream:'',link:'https://zeno.fm/radio/radio-ndougou/',src:'Streema ; Zeno.FM'},
+ {id:'rd_mimongo',n:'Radio Mimongo',f:'',city:'Mimongo',g:"L'actualité du département de l'Ogoulou.",pal:['#1a3a1a','#19c977'],
+  stream:'',link:'https://zeno.fm/radio/radio-mimongo/',src:'Zeno.FM'}];
 
 /* Partenaires institutionnels.
    signed:false affiche « Partenariat en cours » ; passez à true quand la convention est signée. */

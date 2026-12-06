@@ -35,6 +35,10 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       <span><b class="clkTime">--:--:--</b><small class="clkDate"></small></span>
     </div>
+    <div class="hud hud-visits" id="visHud">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span><b class="visCount">—</b><small data-i18n="visits"></small></span>
+    </div>
     <a class="hud hud-contact" href="tel:+24174129812">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>
       <span><b>074 12 98 12</b><small>lionelconcept1@gmail.com</small></span>
@@ -49,6 +53,7 @@
   <!-- Bande d'infos (téléphone) : heure + contact -->
   <div class="strip"><div class="wrap">
     <span class="dot-live"></span><b class="clkTime">--:--</b><span class="clkDate"></span>
+    <span class="sv" title="Visites"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b class="visCount">—</b></span>
     <a href="tel:+24174129812">074 12 98 12</a>
   </div></div>
   <div class="wrap chips" id="chips"></div>
@@ -134,10 +139,10 @@
   <p class="note" data-i18n="news_demo"></p>
   <div class="news" id="newsList"></div>
   <h2 class="ttl big" id="awTitle"></h2>
-  <p class="lead" data-i18n="awards_lead"></p>
+  <p class="lead" id="awIntro" data-i18n="awards_lead"></p>
   <div class="awards" id="awList"></div>
-  <h2 class="ttl big" data-i18n="tab_papa"></h2>
-  <p class="lead" data-i18n="papa_lead"></p>
+  <h2 class="ttl big" id="papaTitle" data-i18n="tab_papa"></h2>
+  <p class="lead" id="papaIntro" data-i18n="papa_lead"></p>
   <div class="papa" id="papaList"></div>
 </section>
 
@@ -190,7 +195,7 @@
 <footer class="wrap foot">
   <img src="assets/logo/logo-horizontal.svg" alt="Gabao Movies" class="foot-logo" width="260" height="92">
   <div class="foot-by"><img src="assets/lionel-concept.png" alt="Lionel Concept" width="48" height="48"><span><span data-i18n="footer"></span><br>074 12 98 12 · <a href="mailto:lionelconcept1@gmail.com">lionelconcept1@gmail.com</a></span></div>
-  <small>© <span id="yr"></span> Gabao Movies</small>
+  <small>© <span id="yr"></span> Gabao Movies · <span data-i18n="rights"></span></small>
 </footer>
 
 <!-- Dock de navigation : 5 boutons sur téléphone, tous sur tablette et ordinateur -->

@@ -35,6 +35,17 @@ GM.CONFIG = {
   serviceAuto: 3000     // frais si le client laisse Gabao Movies choisir le prestataire
  },
 
+ /* Compteur de visites affiché dans le header.
+    Service gratuit de compteur (API « abacus ») : une visite est comptée une fois par session de navigation.
+    namespace / key : identifiants uniques de VOTRE compteur (lettres, chiffres, tirets). enabled:false masque le compteur.
+    Si le service est injoignable, le site affiche le nombre de visites enregistrées sur l'appareil du visiteur. */
+ visits: {
+  enabled: true,
+  endpoint: 'https://abacus.jasoncameron.dev',
+  namespace: 'gabao-movies-lionel-concept',
+  key: 'visites'
+ },
+
  /* true : chaque publication attend la validation du back-office avant d'être visible */
  moderation: false
 };
