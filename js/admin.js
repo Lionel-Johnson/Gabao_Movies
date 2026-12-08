@@ -20,10 +20,12 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"à l'instant":s<3600?Math
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const telFmt=p=>{p=String(p||'').replace(/\D/g,'');return p.length===9?p.replace(/(\d{3})(\d\d)(\d\d)(\d\d)/,'$1 $2 $3 $4'):p};
 const waLink=(p,msg)=>{p=String(p||'').replace(/\D/g,'').replace(/^0/,'');if(!p)return '';return 'https://wa.me/241'+p+(msg?'?text='+encodeURIComponent(msg):'')};
-const ROLE={viewer:['Internaute','👤','#6fa2ec'],filmmaker:['Cinéaste','🎬','#fcd116'],artist:['Artiste','🎤','#ff4fa3'],channel:['Chaîne','📺','#00e0c0'],radio:['Radio','📻','#ff9a3a'],provider:['Prestataire','🎉','#19c977']};
+const ROLE={admin:['Admin','🛡️','#ff5a5a'],viewer:['Internaute','👤','#6fa2ec'],filmmaker:['Cinéaste','🎬','#fcd116'],artist:['Artiste','🎤','#ff4fa3'],channel:['Chaîne','📺','#00e0c0'],radio:['Radio','📻','#ff9a3a'],provider:['Prestataire','🎉','#19c977']};
+/* Compte professionnel = ni internaute ni administrateur (ces deux types n'ont pas d'activation à payer) */
+const isPro=u=>u.role!=='viewer'&&u.role!=='admin';
 const atype=k=>(ARTIST_TYPES.find(a=>a[0]===k)||[])[1]||'';
 const artL=k=>(ARTS.find(a=>a[0]===k)||[])[1]||'';
-const roleTxt=u=>(ROLE[u.role]||['?'])[0]+(u.role==='artist'&&u.sub?' · '+atype(u.sub)+(u.art?' ('+artL(u.art)+')':''):'')+(u.role==='provider'&&u.cat?' · '+(u.cat==='choreo'?'Chorégraphie':'Événementiel'):'');
+const roleTxt=u=>(u.id===PRIM?'Admin principal':(ROLE[u.role]||['?'])[0])+(u.role==='artist'&&u.sub?' · '+atype(u.sub)+(u.art?' ('+artL(u.art)+')':''):'')+(u.role==='provider'&&u.cat?' · '+(u.cat==='choreo'?'Chorégraphie':'Événementiel'):'');
 const svcItem=id=>Object.values(SERVICES).flatMap(c=>c.items).find(i=>i.id===id);
 const KIND={item:'Achat de film',pass:'Pass Gabao',publish:'Frais de publication',signup:'Inscription pro',service:'Mise en relation',old:'Achat (v2)'};
 const ST={ok:'Validé',pending:'À vérifier',rejected:'Refusé'};
@@ -38,7 +40,10 @@ function csv(name,rows){const s=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/
 
 /* ---------- 2. Données ---------- */
 let D={};
-function load(){D={users:LS.get('users',[]),contacts:LS.get('contacts',[]),ups:LS.get('ups',[]),tx:LS.get('tx',[]),sreq:LS.get('sreq',[]),chat:LS.get('chat',[]),preq:LS.get('preq',[]),views:LS.get('views',{}),settings:DB.settings()}}
+/* Identifiants des administrateurs : la table « admins » de la base fait foi, pas le profil du membre */
+let ADM=new Set(),PRIM=null;
+function load(){D={users:LS.get('users',[]),contacts:LS.get('contacts',[]),ups:LS.get('ups',[]),tx:LS.get('tx',[]),sreq:LS.get('sreq',[]),chat:LS.get('chat',[]),preq:LS.get('preq',[]),views:LS.get('views',{}),settings:DB.settings()};
+ if(DB.on)D.users.forEach(u=>{if(ADM.has(u.id))u.role='admin';else if(u.role==='admin')u.role='viewer'})}
 const contact=id=>D.contacts.find(c=>c.id===id)||{};
 const user=id=>D.users.find(u=>u.id===id);
 const pub=u=>u?(u.chan||u.name):'—';
@@ -71,7 +76,7 @@ function dash(){
  const rev=ok.reduce((s,t)=>s+(t.amt||0),0),revM=ok.filter(t=>(t.vat||t.at)>=m0).reduce((s,t)=>s+t.amt,0);
  const comm=ok.filter(t=>t.kind==='item').reduce((s,t)=>s+t.amt*F.commission/100,0);
  const platform=ok.filter(t=>t.kind!=='item').reduce((s,t)=>s+t.amt,0)+comm;
- const pros=D.users.filter(u=>u.role!=='viewer'),active=pros.filter(u=>u.paid);
+ const pros=D.users.filter(u=>isPro(u)),active=pros.filter(u=>u.paid);
  const c=counts();
  const kpi=[['Membres inscrits',D.users.length,'👥',`+${D.users.filter(u=>now-(u.at||0)<7*DAY).length} cette semaine`,'#6fa2ec','members'],
   ['Comptes pro actifs',active.length,'⭐',`${pros.length-active.length} en attente d'activation`,'#fcd116','members'],
@@ -128,9 +133,9 @@ function colChart(pts){const max=Math.max(1,...pts.map(p=>p.v));return `<div cla
 
 /* ---------- 6. Membres : cartes retournables (même principe que les talents) ---------- */
 function members(){
- const L=D.users.filter(u=>memF==='all'||u.role===memF||(memF==='inactive'&&u.role!=='viewer'&&!u.paid)||(memF==='blocked'&&u.blocked))
+ const L=D.users.filter(u=>memF==='all'||u.role===memF||(memF==='inactive'&&isPro(u)&&!u.paid)||(memF==='blocked'&&u.blocked))
   .filter(u=>{if(!memQ)return true;const c=contact(u.id);return [u.name,u.chan,c.full,c.phone,c.email,c.wa,u.city,c.city,roleTxt(u)].join(' ').toLowerCase().includes(memQ.toLowerCase())}).sort((a,b)=>(b.at||0)-(a.at||0));
- const chips=[['all','Tous',D.users.length],...Object.keys(ROLE).map(k=>[k,ROLE[k][0],D.users.filter(u=>u.role===k).length]),['inactive','À activer',D.users.filter(u=>u.role!=='viewer'&&!u.paid).length],['blocked','Bloqués',D.users.filter(u=>u.blocked).length]];
+ const chips=[['all','Tous',D.users.length],...Object.keys(ROLE).map(k=>[k,ROLE[k][0],D.users.filter(u=>u.role===k).length]),['inactive','À activer',D.users.filter(u=>isPro(u)&&!u.paid).length],['blocked','Bloqués',D.users.filter(u=>u.blocked).length]];
  $('#sec').innerHTML=`<div class="tools glass"><label class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg><input id="memQ" type="search" placeholder="Nom, téléphone, e-mail, ville…" value="${esc(memQ)}"></label><button class="btn sm" data-act="csvMembers">Exporter (CSV)</button></div>
  <div class="chips lchips">${chips.map(([k,l,n])=>`<button class="chip${memF===k?' on':''}" data-memf="${k}">${l} <small>${n}</small></button>`).join('')}</div>
  <p class="note">🔒 Coordonnées confidentielles : touchez une carte pour la retourner, « Fiche complète » pour tout voir.</p>
@@ -141,11 +146,11 @@ function mcard(u){
  const c=contact(u.id),R=ROLE[u.role]||['?','👤','#fcd116'],nv=D.ups.filter(v=>v.owner===u.id).length,nt=D.tx.filter(t=>t.u===u.id&&t.status==='ok').length;
  return `<div class="tcard mcard rv" data-mc="${esc(u.id)}" style="--glow:${R[2]}99;--tc:${R[2]}"><div class="tin">
  <button class="tface tfront" aria-expanded="false" aria-label="${esc(pub(u))} — voir les coordonnées">${u.photo?`<img src="${esc(u.photo)}" alt="">`:`<span class="mface" style="--c:${R[2]}"><span>${esc(initials(c.full||u.name))}</span></span>`}
-  <span class="trole">${R[1]} ${esc(R[0])}</span>${u.blocked?'<span class="mflag bad">Bloqué</span>':u.role!=='viewer'&&!u.paid?'<span class="mflag">À activer</span>':Date.now()-(u.at||0)<7*DAY?'<span class="mflag new">Nouveau</span>':''}
+  <span class="trole">${R[1]} ${esc(R[0])}</span>${u.blocked?'<span class="mflag bad">Bloqué</span>':isPro(u)&&!u.paid?'<span class="mflag">À activer</span>':Date.now()-(u.at||0)<7*DAY?'<span class="mflag new">Nouveau</span>':''}
   <span class="tplate"><b>${esc(pub(u))}</b><small>${esc(roleTxt(u))}${u.city||c.city?' · '+esc(u.city||c.city):''}</small><span class="hint">Touchez pour les coordonnées</span></span></button>
  <div class="tface tback" inert><span class="r">${R[1]} ${esc(roleTxt(u))}</span><h3>${esc(c.full||u.name)}</h3>
   <dl><dt>Nom public</dt><dd>${esc(pub(u))}</dd><dt>Téléphone</dt><dd>${c.phone?`<a href="tel:+241${esc(c.phone.replace(/^0/,''))}">${esc(telFmt(c.phone))}</a>`:'—'}</dd><dt>WhatsApp</dt><dd>${esc(telFmt(c.wa)||'= téléphone')}</dd><dt>E-mail</dt><dd>${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'—'}</dd><dt>Province</dt><dd>${esc([c.prov,c.city].filter(Boolean).join(' · ')||'—')}</dd><dt>Inscrit</dt><dd>${fmtD(u.at)}</dd></dl>
-  <div class="bio"><p>${esc(u.bio||'')}</p><p class="note">${nv} vidéo(s) · ${nt} paiement(s)${u.role!=='viewer'?' · compte '+(u.paid?'activé':'non activé'):''}</p></div>
+  <div class="bio"><p>${esc(u.bio||'')}</p><p class="note">${nv} vidéo(s) · ${nt} paiement(s)${isPro(u)?' · compte '+(u.paid?'activé':'non activé'):''}</p></div>
   <div class="ta"><button class="btn sm" data-tflip>↺</button>${c.phone?`<a class="btn sm" href="tel:+241${esc(c.phone.replace(/^0/,''))}">📞</a><a class="btn sm" href="${esc(waLink(c.wa||c.phone))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn sm pri" data-member="${esc(u.id)}">Fiche</button></div></div></div></div>`;
 }
 function flip(c,on){on=on??!c.classList.contains('flip');c.classList.toggle('flip',on);const f=c.querySelector('.tfront'),b=c.querySelector('.tback');f.setAttribute('aria-expanded',on);f.inert=on;b.inert=!on}
@@ -154,7 +159,7 @@ function memberSheet(id){
  const tx=D.tx.filter(t=>t.u===id),vids=D.ups.filter(v=>v.owner===id),reqs=D.sreq.filter(r=>r.u===id||r.pv===id);
  modal(`${backBtn()}<button class="x" data-close aria-label="Fermer">×</button><div class="msheet" style="--tc:${R[2]}">
  <div class="mhead">${u.photo?`<img class="mph" src="${esc(u.photo)}" alt="">`:`<span class="mph mface" style="--c:${R[2]}"><span>${esc(initials(c.full||u.name))}</span></span>`}<div><span class="kick">${R[1]} ${esc(roleTxt(u))}</span><h2>${esc(c.full||u.name)}</h2><p class="note" style="margin:2px 0">Nom public : <b style="color:var(--ink)">${esc(pub(u))}</b> · inscrit le ${fmtD(u.at)}</p>
-  <div>${u.role==='viewer'?st('ok','Internaute'):u.paid?st('ok','Compte pro activé'):st('pending','Activation non payée')} ${u.blocked?st('rejected','Bloqué'):''}</div></div></div>
+  <div>${u.role==='admin'?st('ok','Administrateur'):u.role==='viewer'?st('ok','Internaute'):u.paid?st('ok','Compte pro activé'):st('pending','Activation non payée')} ${u.blocked?st('rejected','Bloqué'):''}</div></div></div>
  <div class="pad"><div class="cgrid">
   <div class="glass panel"><h3 class="ttl" style="font-size:16px">🔒 Coordonnées</h3><dl class="kv"><dt>Téléphone</dt><dd>${esc(telFmt(c.phone)||'—')}</dd><dt>WhatsApp</dt><dd>${esc(telFmt(c.wa)||telFmt(c.phone)||'—')}</dd><dt>E-mail</dt><dd>${esc(c.email||'—')}</dd><dt>Province</dt><dd>${esc(c.prov||u.prov||'—')}</dd><dt>Ville</dt><dd>${esc(c.city||u.city||'—')}</dd></dl>
    <div class="acts">${c.phone?`<a class="btn sm" href="tel:+241${esc(c.phone.replace(/^0/,''))}">📞 Appeler</a><a class="btn sm" href="${esc(waLink(c.wa||c.phone,'Bonjour '+(c.full||u.name)+', ici Gabao Movies.'))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}?subject=Gabao%20Movies">✉️ E-mail</a>`:''}<button class="btn sm" data-copy="${esc([c.full,telFmt(c.phone),c.email,c.city].filter(Boolean).join(' · '))}">Copier</button></div></div>
@@ -163,8 +168,8 @@ function memberSheet(id){
    ${u.role==='provider'&&u.offers?`<ul class="ol">${Object.entries(u.offers).map(([k,p])=>`<li>${esc((svcItem(k)||{}).n||k)} <b>${fcfa(p)}</b></li>`).join('')}</ul>`:''}
    <label class="flab">Note interne (visible seulement ici)<textarea id="mNote" data-id="${esc(id)}" placeholder="Disponibilités, accord de diffusion, préférences de contact…">${esc(c.note||'')}</textarea></label></div>
  </div>
- <div class="acts">${u.role!=='viewer'?`<button class="btn${u.paid?'':' pri'}" data-mact="paid" data-id="${esc(id)}">${u.paid?'Désactiver le compte pro':'Activer le compte pro (sans paiement)'}</button>`:''}<button class="btn" data-mact="block" data-id="${esc(id)}">${u.blocked?'Débloquer':'Bloquer'}</button>
-  <label class="sel btn" style="gap:6px">Type<select data-mact="role" data-id="${esc(id)}">${Object.keys(ROLE).map(k=>`<option value="${k}"${u.role===k?' selected':''}>${ROLE[k][0]}</option>`).join('')}</select></label></div>
+ ${u.id===PRIM?'<div class="acts"><span class="mflag new">🛡️ Administrateur principal · ce compte est protégé : il ne peut être ni bloqué, ni retiré, ni modifié par un autre administrateur.</span></div>':`<div class="acts">${isPro(u)?`<button class="btn${u.paid?'':' pri'}" data-mact="paid" data-id="${esc(id)}">${u.paid?'Désactiver le compte pro':'Activer le compte pro (sans paiement)'}</button>`:''}<button class="btn" data-mact="block" data-id="${esc(id)}">${u.blocked?'Débloquer':'Bloquer'}</button>
+  <label class="sel btn" style="gap:6px">Type<select data-mact="role" data-id="${esc(id)}">${Object.keys(ROLE).map(k=>`<option value="${k}"${u.role===k?' selected':''}>${ROLE[k][0]}</option>`).join('')}</select></label></div>`}
  <h3 class="ttl" style="font-size:16px;margin-top:14px">Paiements (${tx.length})</h3><div class="list">${tx.map(t=>`<div class="li"><div class="tx">${esc(KIND[t.kind]||t.kind)} · ${esc(t.lab||'')}<small>${fmtDT(t.at)} · ${esc(t.ref)}${t.txref?' · SMS '+esc(t.txref):''}</small></div><b>${fcfa(t.amt)}</b>${st(t.status,ST[t.status]||t.status)}</div>`).join('')||'<p class="note">Aucun.</p>'}</div>
  ${vids.length?`<h3 class="ttl" style="font-size:16px">Vidéos (${vids.length})</h3><div class="list">${vids.map(v=>`<div class="li"><div class="tx">${esc(v.t)}<small>${v.price?fcfa(v.price):'Gratuit'} · ${num(v.sales||0)} ventes</small></div>${st(v.status,VS[v.status]||v.status)}</div>`).join('')}</div>`:''}
  ${reqs.length?`<h3 class="ttl" style="font-size:16px">Mises en relation (${reqs.length})</h3><div class="list">${reqs.map(r=>`<button class="li" data-sreq="${esc(r.id)}"><div class="tx">${esc((svcItem(r.item)||{}).n||r.item)}<small>${fmtD(r.date)} · ${esc(r.city)}</small></div>${st(r.status,(SR.find(s=>s[0]===r.status)||[,r.status])[1])}</button>`).join('')}</div>`:''}
@@ -284,13 +289,13 @@ document.addEventListener('click',e=>{
  if((b=t.closest('[data-tact]'))){const x=D.tx.find(y=>y.id===b.dataset.id);if(!x)return;if(b.dataset.tact==='ok'){GM.applyTx(x);toast('Paiement validé : accès débloqué.')}else{const why=prompt('Motif du refus (facultatif) :')||'';GM.rejectTx(x,why);toast('Paiement refusé.')}load();nav();pays();return}
  if((b=t.closest('[data-vact]'))){const v=D.ups.find(y=>y.id===b.dataset.id);if(!v)return;const a=b.dataset.vact;
   if(a==='del'){if(!confirm('Supprimer définitivement « '+v.t+' » ?'))return;DB.del('ups',v.id);load()}else if(a==='adult'){v.adult=!(v.adult||v.price);save('ups',v)}else{v.status=a;save('ups',v)}nav();pubs();return}
- if((b=t.closest('[data-mact]'))&&b.tagName==='BUTTON'){const u=user(b.dataset.id);if(!u)return;if(b.dataset.mact==='paid')u.paid=!u.paid;if(b.dataset.mact==='block')u.blocked=!u.blocked;save('users',u);memberSheet(u.id);if(sec==='members')members();return}
+ if((b=t.closest('[data-mact]'))&&b.tagName==='BUTTON'){const u=user(b.dataset.id);if(!u)return;if(b.dataset.mact==='paid')u.paid=!u.paid;if(b.dataset.mact==='block'){if(u.id===PRIM){toast('Le compte administrateur principal est protégé : il ne peut pas être bloqué.');return}u.blocked=!u.blocked}save('users',u);memberSheet(u.id);if(sec==='members')members();return}
  if((b=t.closest('[data-cdel]'))){DB.del('chat',b.dataset.cdel);load();chat();return}
  if((b=t.closest('[data-pdone]'))){const p=D.preq.find(x=>x.id===b.dataset.pdone);p.status=p.status==='new'?'done':'new';save('preq',p);nav();partners();return}
  if((b=t.closest('[data-copy]'))){navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast('Coordonnées copiées.'));return}
  if((b=t.closest('[data-rtest]'))){if(testA){testA.pause();testA=null;toast('Test arrêté.');return}testA=new Audio(b.dataset.rtest);testA.play().then(()=>toast('Lecture du flux…')).catch(()=>toast('Flux illisible.'));return}
  if((b=t.closest('[data-act]'))&&b.tagName==='BUTTON'){const a=b.dataset.act;if(a==='seed')seed();if(a==='unseed'&&confirm('Effacer toutes les données de démonstration ?'))unseed();if(a==='export')exportAll();
-  if(a==='csvMembers')csv('membres-gabao-movies.csv',[['Nom complet','Nom public','Type','Téléphone','WhatsApp','E-mail','Province','Ville','Inscrit le','Compte pro activé'],...D.users.map(u=>{const c=contact(u.id);return [c.full,pub(u),roleTxt(u),telFmt(c.phone),telFmt(c.wa),c.email,c.prov,c.city,fmtD(u.at),u.role==='viewer'?'':u.paid?'oui':'non']})]);
+  if(a==='csvMembers')csv('membres-gabao-movies.csv',[['Nom complet','Nom public','Type','Téléphone','WhatsApp','E-mail','Province','Ville','Inscrit le','Compte pro activé'],...D.users.map(u=>{const c=contact(u.id);return [c.full,pub(u),roleTxt(u),telFmt(c.phone),telFmt(c.wa),c.email,c.prov,c.city,fmtD(u.at),!isPro(u)?'':u.paid?'oui':'non']})]);
   if(a==='csvPays')csv('paiements-gabao-movies.csv',[['Date','Membre','Objet','Libellé','Montant','Opérateur','Numéro','Référence','Référence SMS','Statut'],...D.tx.map(t=>[fmtDT(t.at),t.name,KIND[t.kind]||t.kind,t.lab,t.amt,t.op,t.from,t.ref,t.txref,ST[t.status]||t.status])]);return}
  if(t.closest('#menuBtn')){$('#side').classList.toggle('open');return}
  if(t.id==='bOut'){sessionStorage.removeItem(SKEY);DB.signOut();location.reload()}
@@ -298,7 +303,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
  const t=e.target;
  if(t.dataset.act==='moderation'){const s={...DB.settings(),moderation:t.checked};await DB.setSettings(s);load();toast(t.checked?'Validation des vidéos activée.':'Mise en ligne directe activée.');return}
- if(t.dataset.mact==='role'){const u=user(t.dataset.id);u.role=t.value;save('users',u);toast('Type de compte modifié.');if(sec==='members')members();return}
+ if(t.dataset.mact==='role'){const u=user(t.dataset.id),to=t.value,was=u.role==='admin';
+  if(u.id===PRIM){toast('Le compte administrateur principal est protégé : son type ne peut pas être modifié.');memberSheet(u.id);return}
+  if(to==='admin'&&!was&&!confirm(`Donner les droits d'administrateur à « ${pub(u)} » ?\n\nCette personne pourra voir toutes les coordonnées, les paiements et les messages, et gérer les membres.`)){memberSheet(u.id);return}
+  if((to==='admin')!==was){const r=await DB.setAdmin(u.id,to==='admin');if(!r.ok){toast(r.msg);memberSheet(u.id);return}if(to==='admin')ADM.add(u.id);else ADM.delete(u.id)}
+  u.role=to;if(to==='admin')u.paid=true;save('users',u);toast(to==='admin'?'Ce membre est maintenant administrateur.':was?'Droits d\'administrateur retirés.':'Type de compte modifié.');memberSheet(u.id);if(sec==='members')members();return}
  if(t.dataset.sr){const r=D.sreq.find(x=>x.id===t.dataset.id);if(!r)return;if(t.dataset.sr==='pv'){r.pv=t.value;const p=provList(r.item).find(x=>x.id===t.value);r.pvName=p?p.n.replace(' (exemple)',''):'';r.price=p?p.p:0;if(r.status==='payee')r.status='en_cours'}else r[t.dataset.sr]=t.value;save('sreq',r);nav();if(t.dataset.sr!=='note')svc();else toast('Suivi enregistré.');return}
  if(t.id==='mNote'){const c={...contact(t.dataset.id),id:t.dataset.id,note:t.value};DB.put('contacts',c);load();toast('Note enregistrée.');return}
  if(t.id==='imp'&&t.files[0]){const o=JSON.parse(await t.files[0].text());if(!confirm('Remplacer les données de ce navigateur par la sauvegarde ?'))return;Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v));toast('Sauvegarde importée.');load();go('dash')}
@@ -310,7 +319,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ovl'))close(
 /* ---------- 15. Démarrage ---------- */
 function tick(){const d=new Date(),tz={timeZone:'Africa/Libreville'};$('#aClock').textContent=d.toLocaleTimeString('fr-FR',{...tz,hour:'2-digit',minute:'2-digit',second:'2-digit'});$('#aDate').textContent=d.toLocaleDateString('fr-FR',{...tz,weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · Libreville'}
 async function start(){
- if(DB.on){await Promise.all(['users','contacts','ups','tx','sreq','chat','preq'].map(k=>DB.pull(k)));await DB.pullSettings();DB.rights()}
+ if(DB.on){await Promise.all(['users','contacts','ups','tx','sreq','chat','preq'].map(k=>DB.pull(k)));await DB.pullSettings();DB.rights();{const A=await DB.admins();ADM=new Set(A.map(a=>a.id));PRIM=(A.find(a=>a.primary)||{}).id||null}}
  $('#gate').classList.add('hide');$('#app').classList.remove('hide');
  $('#modeNote').textContent=DB.on?'Connecté à Supabase':'Mode démonstration (données de ce navigateur)';
  const mb=document.createElement('button');mb.id='menuBtn';mb.className='btn sm menu-adm';mb.textContent='☰ Menu';$('.ahead').prepend(mb);

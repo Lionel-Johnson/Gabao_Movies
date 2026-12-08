@@ -79,6 +79,20 @@ const DB = {
  async signUp(phone, pw) { if (!DB.on) return { ok: true }; const { data, error } = await sb.auth.signUp({ email: phone + '@gabaomovies.app', password: pw }); return error ? { ok: false, msg: error.message } : { ok: true, uid: data.user && data.user.id } },
  async signIn(phone, pw) { if (!DB.on) return { ok: true }; const { data, error } = await sb.auth.signInWithPassword({ email: phone + '@gabaomovies.app', password: pw }); return error ? { ok: false, msg: error.message } : { ok: true, uid: data.user.id } },
  async signOut() { if (DB.on) await sb.auth.signOut() },
+ /* Liste des administrateurs ({id, primary}) — lisible par les administrateurs seulement ; « primary » = administrateur principal, protégé */
+ async admins() {
+  if (!DB.on) return [];
+  const { data, error } = await sb.from('admins').select('user_id,is_primary');
+  return error || !data ? [] : data.map(r => ({ id: r.user_id, primary: !!r.is_primary }));
+ },
+ /* Donne ou retire les droits d'administrateur (la base n'accepte que l'action d'un administrateur, et jamais le retrait de soi-même) */
+ async setAdmin(uid, on) {
+  if (!DB.on) return { ok: true };
+  if (on) { const { error } = await sb.from('admins').insert({ user_id: uid }); return error && error.code !== '23505' ? { ok: false, msg: "Impossible de donner les droits : " + error.message } : { ok: true } }
+  const { data, error } = await sb.from('admins').delete().eq('user_id', uid).select();
+  if (error) return { ok: false, msg: error.message };
+  return data && data.length ? { ok: true } : { ok: false, msg: "Impossible de retirer ce compte (vous ne pouvez pas retirer votre propre accès administrateur)." };
+ },
  /* Le compte connecté est-il administrateur ? Réponse du SERVEUR (fonction is_admin() de la base, liée à la table « admins »).
     Hors Supabase (démonstration) ou sans session : toujours false. Le navigateur ne peut pas se déclarer administrateur lui-même. */
  async isAdmin() {

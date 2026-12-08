@@ -18,11 +18,20 @@
 -- Administrateurs du back-office
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
+  is_primary boolean not null default false,   -- administrateur principal : intouchable par les autres administrateurs
   created_at timestamptz not null default now()
 );
+create unique index if not exists admins_one_primary_idx on public.admins ((true)) where is_primary;
 alter table public.admins enable row level security;
 drop policy if exists admins_read_self on public.admins;
-create policy admins_read_self on public.admins for select using (user_id = (select auth.uid()));
+create policy admins_read_self on public.admins for select
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+-- Seuls les administrateurs gèrent les administrateurs (type « Admin » de la fiche membre) ; personne ne peut se retirer soi-même
+drop policy if exists admins_add on public.admins;
+create policy admins_add on public.admins for insert to authenticated with check ((select public.is_admin()) and is_primary = false);
+drop policy if exists admins_remove on public.admins;
+create policy admins_remove on public.admins for delete to authenticated
+  using ((select public.is_admin()) and user_id <> (select auth.uid()) and not is_primary);
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = '' as
@@ -57,12 +66,27 @@ end $$;
 create or replace function public.gm_guard_profile() returns trigger
 language plpgsql set search_path = '' as
 $$ begin
+  -- L'administrateur principal ne peut être ni bloqué ni modifié (type, activation) par un autre administrateur
+  if tg_op = 'UPDATE' and exists (select 1 from public.admins a where a.is_primary and a.user_id::text = old.id) then
+    new.data = jsonb_set(new.data, '{blocked}', 'false'::jsonb);
+    if auth.uid() is distinct from old.owner then
+      new.data = jsonb_set(new.data, '{paid}', coalesce(old.data->'paid', 'true'::jsonb));
+      new.data = jsonb_set(new.data, '{role}', coalesce(old.data->'role', '"admin"'::jsonb));
+    end if;
+    return new;
+  end if;
   if not public.is_admin() then
     if tg_op = 'UPDATE' then
       new.data = jsonb_set(new.data, '{blocked}', coalesce(old.data->'blocked', 'false'::jsonb));
       new.data = jsonb_set(new.data, '{paid}', coalesce(old.data->'paid', 'false'::jsonb));
+      if new.data->>'role' = 'admin' and coalesce(old.data->>'role','') <> 'admin' then
+        new.data = jsonb_set(new.data, '{role}', to_jsonb(coalesce(nullif(old.data->>'role','admin'),'viewer')));
+      end if;
     else
       new.data = jsonb_set(new.data, '{blocked}', 'false'::jsonb);
+      if new.data->>'role' = 'admin' then
+        new.data = jsonb_set(new.data, '{role}', '"viewer"'::jsonb);
+      end if;
       if coalesce(new.data->>'role','viewer') <> 'viewer' then
         new.data = jsonb_set(new.data, '{paid}', 'false'::jsonb);
       end if;
@@ -92,13 +116,13 @@ create trigger gm_guard_video before insert or update on public.videos for each 
 drop policy if exists p_sel on public.profiles; create policy p_sel on public.profiles for select using (true);
 drop policy if exists p_ins on public.profiles; create policy p_ins on public.profiles for insert with check (owner = (select auth.uid()));
 drop policy if exists p_upd on public.profiles; create policy p_upd on public.profiles for update using (owner = (select auth.uid()) or (select public.is_admin()));
-drop policy if exists p_del on public.profiles; create policy p_del on public.profiles for delete using ((select public.is_admin()));
+drop policy if exists p_del on public.profiles; create policy p_del on public.profiles for delete using ((select public.is_admin()) and not exists (select 1 from public.admins a where a.is_primary and a.user_id::text = profiles.id));
 
 -- contacts : PRIVÉ (le membre + l'administration)
 drop policy if exists c_sel on public.contacts; create policy c_sel on public.contacts for select using (owner = (select auth.uid()) or (select public.is_admin()));
 drop policy if exists c_ins on public.contacts; create policy c_ins on public.contacts for insert with check (owner = (select auth.uid()));
 drop policy if exists c_upd on public.contacts; create policy c_upd on public.contacts for update using (owner = (select auth.uid()) or (select public.is_admin()));
-drop policy if exists c_del on public.contacts; create policy c_del on public.contacts for delete using ((select public.is_admin()));
+drop policy if exists c_del on public.contacts; create policy c_del on public.contacts for delete using ((select public.is_admin()) and not exists (select 1 from public.admins a where a.is_primary and a.user_id::text = contacts.id));
 
 -- videos : les vidéos en ligne sont publiques ; le créateur et l'administration voient tout
 drop policy if exists v_sel on public.videos; create policy v_sel on public.videos for select using (data->>'status' = 'publie' or owner = (select auth.uid()) or (select public.is_admin()));
@@ -159,6 +183,7 @@ create policy "gm suppression proprietaire" on storage.objects for delete to aut
   using (bucket_id in ('videos','posters','avatars','logos') and (owner_id = (select auth.uid())::text or (select public.is_admin())));
 
 -- ---------- Droits d'accès API (ce projet n'en accorde pas automatiquement ; RLS filtre ensuite les lignes) ----------
+grant select, insert, delete on public.admins to authenticated;
 grant select on public.profiles to anon, authenticated;
 grant insert, update, delete on public.profiles to authenticated;
 grant select, insert, update, delete on public.contacts to authenticated;
@@ -175,6 +200,7 @@ grant insert, update, delete on public.settings to authenticated;
 -- DERNIÈRE ÉTAPE : devenir administrateur
 -- 1. Inscrivez-vous sur le site avec votre numéro (ex. 074 12 98 12).
 -- 2. Exécutez la ligne suivante (le numéro sans espaces) :
---    insert into public.admins (user_id) select id from auth.users where email = '074129812@gabaomovies.app';
+--    insert into public.admins (user_id, is_primary) select id, true from auth.users where email = '074129812@gabaomovies.app';
+--    (is_primary = true : administrateur principal, protégé contre tout autre administrateur ; un seul est possible.)
 -- 3. Rechargez le site : le bouton « Admin » apparaît dans l'en-tête et ouvre le back-office.
 -- =====================================================================

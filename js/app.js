@@ -54,16 +54,17 @@ let libTab='catalog',libK='all',libSort='pop',libView=store.get('libView','grid'
 let agMonth=new Date(hubMonth),agSel=null,agK='all',talK='all';
 const me=()=>users.find(u=>u.id===sid)||null;
 const isPro=u=>u&&u.role!=='viewer';
-const isCreator=u=>u&&['filmmaker','artist','channel'].includes(u.role);
+const isCreator=u=>u&&['filmmaker','artist','channel','admin'].includes(u.role);
 const active=u=>u&&(u.role==='viewer'||u.paid);
 const live=v=>v.status==='publie';
 const moder=()=>settings.moderation??CONFIG.moderation;
 const all=()=>[...ups.filter(live).map(u=>({...u,mine:1})),...CATALOG];
 const adult=it=>!!(it&&(it.price||it.adult));
-const roleName=u=>u?({viewer:T('a_viewer'),filmmaker:T('a_maker'),artist:T('a_artist'),channel:T('a_chan'),radio:T('a_radio'),provider:T('a_provider')}[u.role]||'')+(u.role==='artist'&&u.sub?' · '+atypeL(u.sub)+(u.art?' ('+artL(u.art)+')':''):''):'';
+const roleName=u=>u?({admin:'Admin',viewer:T('a_viewer'),filmmaker:T('a_maker'),artist:T('a_artist'),channel:T('a_chan'),radio:T('a_radio'),provider:T('a_provider')}[u.role]||'')+(u.role==='artist'&&u.sub?' · '+atypeL(u.sub)+(u.art?' ('+artL(u.art)+')':''):''):'';
 const pubName=u=>u?(u.chan||u.name):'';
 const find=id=>all().find(i=>i.id===id)||ups.find(v=>v.id===id&&me()&&v.owner===me().id);
 const tal=id=>TALENTS.find(t=>t.id===id);
+const byFol=(a,b)=>(b.fol||0)-(a.fol||0)||a.n.localeCompare(b.n);
 const hasPass=u=>u&&passes[u.id]&&passes[u.id]>Date.now();
 const owns=(u,it)=>!it.price||(u&&(hasPass(u)||(buys[u.id]||[]).includes(it.id)||it.owner===u.id));
 const vCount=it=>(it.v||0)+(views[it.id]||0);
@@ -75,6 +76,10 @@ function chanList(){
  const uc=users.filter(u=>active(u)&&(u.role==='channel'||(isCreator(u)&&ups.some(v=>v.owner===u.id&&live(v))))).map((u,i)=>({id:u.id,n:pubName(u),c:CH_COL[i%CH_COL.length],img:u.logo||u.photo||'',user:1,isNew:Date.now()-(u.at||0)<7*DAY}));
  return [...uc,...CHANNELS];
 }
+/* Logo : liste d'images essayées dans l'ordre (fichier local, puis adresse officielle) ; sinon initiales */
+const logoList=c=>c.logos&&c.logos.length?c.logos:(c.img?[c.img]:[]);
+const logoImg=(c,st)=>{const L=logoList(c);return L.length?`<img src="${esc(L[0])}" data-fb="${esc(L.slice(1).join('|'))}" data-ini="${esc(initials(c.n))}" alt="" loading="lazy" style="${st}">`:''};
+document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.fb===undefined)return;const n=i.dataset.fb.split('|').filter(Boolean);if(n.length){i.dataset.fb=n.slice(1).join('|');i.src=n[0]}else{const s=document.createElement('span');s.textContent=i.dataset.ini||'';s.style.cssText='color:#0a2a4a;font:700 1.1em Anton,Impact,sans-serif;letter-spacing:.5px';i.replaceWith(s)}},true);
 const chName=id=>(chanList().find(c=>c.id===id)||{}).n||'';
 
 /* ---------- 3. Affiches, portraits et photos dessinés (remplacés par img quand disponible) ---------- */
@@ -110,6 +115,7 @@ const skin=id=>`<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop of
 function face(t){
  if(t.img)return `<img src="${esc(t.img)}" alt="" loading="lazy">`;
  const [a,c]=t.pal,id='f'+(uidN++);
+ if(!t.hair)return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="#030605"/></linearGradient></defs><rect width="300" height="400" fill="url(#${id}b)"/><circle cx="150" cy="180" r="96" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 7"/><text x="150" y="208" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="84" fill="${c}">${esc(initials(t.n))}</text></svg>`;
  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="#030605"/></linearGradient><radialGradient id="${id}h" cx=".5" cy=".4" r=".55"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>${skin(id)}<pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#fff" opacity=".05"/></pattern></defs><rect width="300" height="400" fill="url(#${id}b)"/><circle cx="150" cy="160" r="150" fill="url(#${id}h)"/><circle cx="150" cy="160" r="114" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 7"/><circle cx="150" cy="160" r="132" fill="none" stroke="#fff" stroke-opacity=".08"/>${bust(t,id)}<rect width="300" height="400" fill="url(#${id}p)"/></svg>`;
 }
 /* Photo « paparazzi » dessinée */
@@ -139,9 +145,9 @@ function tcard(t){
  const films=t.films.map(find).filter(Boolean);
  return `<div class="tcard rv" data-tc="${t.id}" style="--glow:${t.pal[1]}99;--tc:${t.pal[1]}"><div class="tin">
   <button class="tface tfront" aria-expanded="false" aria-label="${esc(t.n)} — ${esc(T('tap_bio'))}">${face(t)}<span class="trole">${esc(role(t))}</span><span class="tplate"><b>${esc(t.n)}</b><small>${esc(role(t))} · ${esc(t.city)}</small><span class="hint">${esc(T('tap_bio'))}</span></span></button>
-  <div class="tface tback" inert><span class="r">${esc(role(t))} · ${esc(T('n_fol',{n:kfmt(t.fol)}))}</span><h3>${esc(t.n)}</h3>
-   <dl><dt>${T('city')}</dt><dd>${esc(t.city)}</dd><dt>${T('born')}</dt><dd>${t.born}</dd><dt>${T('debut')}</dt><dd>${t.since}</dd></dl>
-   <div class="bio"><p>${esc(bio(t))}</p>${films.length?`<div class="sub">${T('filmo')}</div><div class="fl">${films.map(f=>`<button data-open="${f.id}">${esc(f.t)}</button>`).join('')}</div>`:''}${t.works&&t.works.length?`<div class="sub">${T('works')}</div><p>${t.works.map(w=>'🎨 '+esc(w)).join('<br>')}</p>`:''}${t.awards.length?`<div class="sub">${T('awards')}</div><p>${t.awards.map(a=>'🏆 '+esc(a)).join('<br>')}</p>`:''}</div>
+  <div class="tface tback" inert><span class="r">${esc(role(t))}${t.fol?' · '+esc(T('n_fol',{n:kfmt(t.fol)})):''}</span><h3>${esc(t.n)}</h3>
+   <dl><dt>${T('city')}</dt><dd>${esc(t.city)}</dd>${t.born?`<dt>${T('born')}</dt><dd>${t.born}</dd>`:''}${t.since?`<dt>${T('debut')}</dt><dd>${t.since}</dd>`:''}</dl>
+   <div class="bio"><p>${esc(bio(t))}</p>${films.length?`<div class="sub">${T('filmo')}</div><div class="fl">${films.map(f=>`<button data-open="${f.id}">${esc(f.t)}</button>`).join('')}</div>`:''}${t.works&&t.works.length?`<div class="sub">${T('works')}</div><p>${t.works.map(w=>'• '+esc(w)).join('<br>')}</p>`:''}${t.awards.length?`<div class="sub">${T('awards')}</div><p>${t.awards.map(a=>'🏆 '+esc(a)).join('<br>')}</p>`:''}</div>
    <div class="ta"><button class="btn sm" data-tflip>${T('back')}</button><button class="btn sm pri" data-talent="${t.id}">${T('full_bio')}</button></div>
   </div></div></div>`;
 }
@@ -190,7 +196,7 @@ function renderHome(){
  const heroItems=(filt==='all'?CATALOG.filter(i=>i.top).sort((a,b)=>a.top-b.top):L).slice(0,5);
  $('#hero').innerHTML=heroItems.map(it=>`<button class="slide" data-open="${esc(it.id)}" style="--glow:${glow(it)}">${pic({...it,t:''},800,450)}<span class="hudc"></span><span class="meta"><strong>${esc(it.t)}</strong>${tag(it)}<span class="note">${esc([gen(it.g),it.y,dur(it.d)].filter(Boolean).join(' · '))}</span></span></button>`).join('')||`<p class="empty">${T('no_content')}</p>`;
  $('#dots').innerHTML=heroItems.map((_,i)=>`<button aria-label="${i+1}" data-dot="${i}" class="${i?'':'on'}"></button>`).join('');
- $('#rChan').innerHTML=chanList().map(c=>`<button class="chan" data-ch="${esc(c.id)}" style="--cc:${c.c==='#000'?'#fcd116':c.c}"><div style="background:${c.c}">${c.img?`<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(c.n.split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase())}</div>${c.isNew?`<span class="cnew">${T('new_badge')}</span>`:''}${esc(c.n)}</button>`).join('');
+ $('#rChan').innerHTML=chanList().map(c=>`<button class="chan" data-ch="${esc(c.id)}" style="--cc:${c.c==='#000'?'#fcd116':c.c}"><div style="background:${c.real&&logoList(c).length?'#fff':c.c}">${logoList(c).length?logoImg(c,c.real?'width:100%;height:100%;object-fit:contain;padding:4px':'width:100%;height:100%;object-fit:cover'):esc(c.n.split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase())}</div>${c.isNew?`<span class="cnew">${T('new_badge')}</span>`:''}${esc(c.n)}</button>`).join('');
  const rows=[];const rail=h=>`<div class="rail">${h}</div>`;
  if(filt==='all'){
   rows.push(['r_top10',rail(CATALOG.filter(i=>i.top).sort((a,b)=>a.top-b.top).map(i=>`<div class="top10"><span>${i.top}</span>${card(i)}</div>`).join(''))]);
@@ -214,7 +220,7 @@ function renderSide(){
  $('#pvPanel').innerHTML=`<div class="pv-head"><h2 class="ttl" id="pvTitle">${T('preview_title')}</h2><span class="pv-badge">HD · 30 s</span></div><div id="pvRoot"></div><div class="pv-info" id="pvInfo"></div><p class="note" style="margin:6px 0 0">${T('preview_hint')}</p><div class="pv-pick" id="pvPick">${all().slice(0,16).map(i=>`<button data-pvsel="${esc(i.id)}" aria-label="${esc(i.t)}">${pic(i,120,180)}</button>`).join('')}</div>`;
  pvSide=new Preview($('#pvRoot'));pvSelect(cur,false);
  renderHub();
- $('#spotPanel').innerHTML=`<h2 class="ttl" id="spotTitle">${T('spot_title')}<button class="more" data-go="vTalents">${T('see_talents')}</button></h2><p class="note" style="margin:4px 0 10px">${T('spot_lead')}</p><div class="trail">${[...TALENTS].sort((a,b)=>b.fol-a.fol).slice(0,6).map(tcard).join('')}</div>`;
+ $('#spotPanel').innerHTML=`<h2 class="ttl" id="spotTitle">${T('spot_title')}<button class="more" data-go="vTalents">${T('see_talents')}</button></h2><p class="note" style="margin:4px 0 10px">${T('spot_lead')}</p><div class="trail">${[...TALENTS].sort(byFol).slice(0,6).map(tcard).join('')}</div>`;
 }
 function pvSelect(id,auto){
  const it=find(id);if(!it||!pvSide)return;pvSide.load(it,auto);
@@ -234,7 +240,7 @@ function renderHub(){
  if(hubTab==='sales')body=rk(all().filter(i=>i.price).sort((a,b)=>sCount(b)-sCount(a)).slice(0,8),sCount,i=>T('n_sales',{n:num(sCount(i))})+' · '+fcfa(i.price));
  if(hubTab==='awards')body=`<p class="note" style="margin:0 0 8px">🏆 ${esc(AWARDS.edition)}</p>`+awardsHTML();
  if(hubTab==='stars'){const grp=[['f_cast',t=>t.role==='actor'||t.role==='actress',3],['f_dir',t=>t.role==='director',2],['f_prod',t=>t.role==='producer',2],['f_art',t=>t.role==='artist',2],['f_arts',t=>t.role==='art',2]];
-  body=grp.map(([l,f,n])=>`<p class="note" style="margin:10px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px">${T(l)}</p><ol class="rank">${TALENTS.filter(f).sort((a,b)=>b.fol-a.fol).slice(0,n).map((t,i)=>`<li><button data-talent="${t.id}"><span class="n">${i+1}</span><span class="th rd">${face(t)}</span><span><b>${esc(t.n)}</b><small>${esc(role(t))} · ${T('n_fol',{n:kfmt(t.fol)})}</small></span></button></li>`).join('')}</ol>`).join('')}
+  body=grp.map(([l,f,n])=>`<p class="note" style="margin:10px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px">${T(l)}</p><ol class="rank">${TALENTS.filter(f).sort(byFol).slice(0,n).map((t,i)=>`<li><button data-talent="${t.id}"><span class="n">${i+1}</span><span class="th rd">${face(t)}</span><span><b>${esc(t.n)}</b><small>${esc(role(t))}${t.fol?' · '+T('n_fol',{n:kfmt(t.fol)}):''}</small></span></button></li>`).join('')}</ol>`).join('')}
  if(hubTab==='papa')body=`<div class="papa mini">${PAPARAZZI.slice(0,4).map(snapFig).join('')}</div><button class="btn more-link" data-go="vNews">${T('see_news')}</button>`;
  $('#hubPanel').innerHTML=`<div class="hub-head"><h2 class="ttl" id="hubTitle">${T('hub_title')}</h2><p class="note">${T('hub_lead')}</p></div><div class="htabs" role="tablist">${HUB.map(k=>`<button role="tab" aria-selected="${k===hubTab}" data-hub="${k}">${esc(lab[k])}</button>`).join('')}</div><div class="hbody" role="tabpanel">${body}</div>`;
 }
@@ -312,7 +318,7 @@ function renderTalents(){
 }
 function renderTalGrid(){
  const q=$('#talQ').value.trim().toLowerCase(),f=TK.find(x=>x[0]===talK)[2];
- const L=TALENTS.filter(f).filter(t=>!q||[t.n,t.city,role(t),bio(t)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.fol-a.fol);
+ const L=TALENTS.filter(f).filter(t=>!q||[t.n,t.city,role(t),bio(t)].join(' ').toLowerCase().includes(q)).sort(byFol);
  $('#talGrid').innerHTML=L.map(tcard).join('')||`<p class="empty" style="margin:0">${T('no_result')}</p>`;rv();
 }
 
@@ -331,6 +337,8 @@ function renderPartners(){
  const M=PARTNERS.main,P=[{img:'assets/lionel-concept.png',n:'Lionel Concept',r:T('lc_role'),x:T('lc_x'),extra:`<p>📞 <a href="tel:+24174129812">074 12 98 12</a><br>✉️ <a href="mailto:lionelconcept1@gmail.com">lionelconcept1@gmail.com</a></p>`,c:'#fcd116'},
   {img:'assets/gallywood-tv.jpg',n:'Gallywood TV',r:T('gal_role'),x:T('gal_x'),extra:`<button class="btn sm" data-ch="gal">${T('see_channel')}</button>`,c:'#3a75c4'}];
  $('#partnerList').innerHTML=`<article class="pmain glass rv"><div class="pem">${M.img?`<img src="${esc(M.img)}" alt="">`:emblem('MCA','#0b3d24','#0a2a4a')}</div><div><span class="kick">★ ${T('p_main')}</span><h2>${esc(M.n)}</h2><p>${esc(lang==='en'?M.x_en:M.x)}</p>${pStatus(M)}</div></article>
+ <h2 class="ttl big">${T('p_media')}</h2><p class="lead">${T('p_media_x')}</p>
+ <div class="pcity">${PARTNERS.media.map((m,i)=>{const c=CHANNELS.find(x=>x.id===m.id);if(!c)return'';return `<article class="city glass rv" style="--d:${i*60}ms"><div class="pem sm" style="background:#fff;border-radius:14px;flex:none;width:68px;height:68px;display:grid;place-items:center;overflow:hidden">${logoList(c).length?logoImg(c,'width:100%;height:100%;object-fit:contain;padding:6px'):emblem(initials(c.n),c.c,'#050b08')}</div><div><b>${esc(c.n)}</b><small>${esc(lang==='en'&&c.x_en?c.x_en:c.x||'')}</small>${pStatus(m)}<button class="btn sm" data-ch="${esc(c.id)}">${T('see_channel')}</button></div></article>`}).join('')}</div>
  <h2 class="ttl big">${T('p_cities')}</h2><p class="lead">${T('p_cities_x')}</p>
  <div class="pcity">${PARTNERS.cities.map((c,i)=>`<article class="city glass rv" style="--d:${i*60}ms"><div class="pem sm">${c.img?`<img src="${esc(c.img)}" alt="">`:emblem(c.c.slice(0,2).toUpperCase(),['#0b3d24','#1a2350','#3b1236','#0e5a6e','#4a2a0a','#0a3a4a','#5a0b2a','#163a6b','#24512c'][i%9],'#050b08')}</div><div><b>${esc(c.n)}</b><small>${T('p_prov')} ${esc(c.p)}</small>${pStatus(c)}</div></article>`).join('')}</div>
  <h2 class="ttl big">${T('p_tech')}</h2>
@@ -390,11 +398,11 @@ function openItem(id,preview){
 function startModalPreview(it){const a=$('#mArt');if(!a||!it)return;a.classList.add('pv');if(pvSide)pvSide.pause();if(pvModal){pvModal.load(it,true);return}pvModal=new Preview($('#mArtIn'));pvModal.load(it,true)}
 function openTalent(id){
  const t=tal(id);if(!t)return;const films=t.films.map(find).filter(Boolean);
- modal(`<div style="position:relative;padding-top:56px">${backBtn()}<button class="x" data-close aria-label="${T('close')}">×</button><div class="tprof" style="--glow:${t.pal[1]}"><div class="ph">${face(t)}</div><div><span class="note" style="font-family:var(--hud);letter-spacing:1px;color:var(--y);text-transform:uppercase;font-size:11px">${esc(role(t))}</span><h3>${esc(t.n)}</h3><p class="note" style="margin:4px 0">📍 ${esc(t.city)} · ${T('n_fol',{n:kfmt(t.fol)})}</p></div></div></div>
+ modal(`<div style="position:relative;padding-top:56px">${backBtn()}<button class="x" data-close aria-label="${T('close')}">×</button><div class="tprof" style="--glow:${t.pal[1]}"><div class="ph">${face(t)}</div><div><span class="note" style="font-family:var(--hud);letter-spacing:1px;color:var(--y);text-transform:uppercase;font-size:11px">${esc(role(t))}</span><h3>${esc(t.n)}</h3><p class="note" style="margin:4px 0">📍 ${esc(t.city)}${t.fol?' · '+T('n_fol',{n:kfmt(t.fol)}):''}</p></div></div></div>
   <div class="pad"><h4 class="ttl" style="font-size:17px;margin:6px 0 8px">${T('full_bio')}</h4><p style="margin:0 0 10px">${esc(bio(t))}</p>
-  <div class="meta-row"><span>${T('born')} <b>${t.born}</b></span><span>${T('debut')} <b>${t.since}</b></span><span>${T('training')} : <span style="color:var(--ink)">${esc(t.train)}</span></span></div>
+  <div class="meta-row">${t.born?`<span>${T('born')} <b>${t.born}</b></span>`:''}${t.since?`<span>${T('debut')} <b>${t.since}</b></span>`:''}${t.train?`<span>${T('training')} : <span style="color:var(--ink)">${esc(t.train)}</span></span>`:''}</div>
   ${t.awards.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('awards')}</h4><p style="margin:0">${t.awards.map(a=>'🏆 '+esc(a)).join('<br>')}</p>`:''}
-  ${films.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('filmo')}</h4>`:''}${t.works&&t.works.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('works')}</h4><p style="margin:0">${t.works.map(w=>'🎨 '+esc(w)).join('<br>')}</p>`:''}</div>${films.length?`<div class="rail" style="padding:4px 18px 6px">${films.map(f=>card(f)).join('')}</div>`:''}`);
+  ${films.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('filmo')}</h4>`:''}${t.works&&t.works.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('works')}</h4><p style="margin:0">${t.works.map(w=>'• '+esc(w)).join('<br>')}</p>`:''}${t.src&&t.src.length?`<p class="note" style="margin:14px 0 0">${T('source')} : ${t.src.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//,'').split('/')[0])}</a>`).join(' · ')}</p>`:''}</div>${films.length?`<div class="rail" style="padding:4px 18px 6px">${films.map(f=>card(f)).join('')}</div>`:''}`);
 }
 function openRelease(id){
  const r=releases().find(x=>x.id===id);if(!r)return;if(r.ref&&find(r.ref)&&r.at<sod(Date.now())){openItem(r.ref);return}
@@ -406,7 +414,7 @@ function openRelease(id){
   <div class="acts">${r.ref&&find(r.ref)?`<button class="btn" data-open="${esc(r.ref)}">${T('see_sheet')}</button>`:''}${past?'':`<button class="btn${on?' on':''}" data-rem="${r.id}">${on?T('reminded'):T('remind')}</button><button class="btn pri" data-ics="${r.id}">${T('ics')}</button>`}</div></div>`);
 }
 function openChannel(id){const c=chanList().find(x=>x.id===id);if(!c)return;const L=all().filter(i=>c.user?i.owner===c.id:i.ch===c.id);const u=c.user?users.find(x=>x.id===id):null;
- modal(`${backBtn()}<div class="pad" style="position:relative;padding-top:64px"><button class="x" data-close aria-label="${T('close')}">×</button><div class="chead"><div class="clogo" style="background:${c.c}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.n.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.n)}</h3><p class="note" style="margin:4px 0">${u?esc([roleName(u),u.city].filter(Boolean).join(' · ')):T('a_chan')} · ${L.length} ${T('st_titles').toLowerCase()}</p></div></div>${u&&u.bio?`<p>${esc(u.bio)}</p>`:''}<div class="sgrid">${L.map(i=>card(i)).join('')||`<p class="note">${T('chan_empty')}</p>`}</div></div>`)}
+ modal(`${backBtn()}<div class="pad" style="position:relative;padding-top:64px"><button class="x" data-close aria-label="${T('close')}">×</button><div class="chead"><div class="clogo" style="background:${c.real&&logoList(c).length?'#fff':c.c}">${logoList(c).length?logoImg(c,c.real?'width:100%;height:100%;object-fit:contain;padding:6px':''):esc(c.n.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.n)}</h3><p class="note" style="margin:4px 0">${u?esc([roleName(u),u.city].filter(Boolean).join(' · ')):T('a_chan')} · ${L.length} ${T('st_titles').toLowerCase()}</p></div></div>${u&&u.bio?`<p>${esc(u.bio)}</p>`:''}${c.x?`<p>${esc(lang==='en'&&c.x_en?c.x_en:c.x)}</p>`:''}${c.web?`<p class="note"><a href="${esc(c.web)}" target="_blank" rel="noopener noreferrer">${esc(c.web.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a></p>`:''}<div class="sgrid">${L.map(i=>card(i)).join('')||`<p class="note">${T('chan_empty')}</p>`}</div></div>`)}
 
 /* ---------- 13. Paiement Mobile Money ----------
    Tous les paiements arrivent sur le compte marchand de Gabao Movies (js/config.js › pay).

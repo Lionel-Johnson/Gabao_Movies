@@ -1,0 +1,8 @@
+Déposez ici les logos officiels des chaînes (PNG de préférence, fond transparent), avec ces noms exacts :
+  ggt.png            Groupe Gabon Télévisions
+  gabon-premiere.png Gabon Première
+  gabon-culture.png  Gabon Culture
+  tele-africa.png    Télé Africa
+  media-plus.png     Média+
+Chaque fichier passe avant l'adresse en ligne ; s'il manque, le site affiche l'adresse officielle (Groupe Gabon Télévisions) ou les initiales.
+Demandez aux chaînes l'autorisation d'utiliser leur logo et leur nom.
