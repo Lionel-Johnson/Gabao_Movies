@@ -24,6 +24,22 @@ GM.CONFIG = {
   moov:   ['assets/pay/moov-money.png',   'https://jacktembo.github.io/PaymentAssets/img/Moov_AfricaLayer_1-3-p-500.png']
  },
 
+ /* Flux audio des radios (lecture en direct dans la page Radio).
+    Une adresse https par radio, ou une liste d'adresses de secours : ['https://…', 'https://…'].
+    Laissez '' : le site cherche alors lui-même un flux public dans l'annuaire ouvert Radio Browser (une adresse fixée ici est toujours prioritaire).
+    Les identifiants sont ceux de GM.RADIOS dans js/data.js. */
+ radioStreams: {
+  rd1: '',  // Africa N°1
+  rd2: '',  // Radio Gabon
+  rd3: '',  // Hit Radio Gabon
+  rd4: '',  // Urban FM
+  rd5: '',  // Top FM
+  rd6: '',  // Nostalgie Gabon
+  rd7: '',  // Radio Bonne Nouvelle
+  rd8: '',  // Radio Émergence
+  rd9: ''   // Eben Radio
+ },
+
  /* Modèle économique (FCFA). Toutes les valeurs sont modifiables. */
  fees: {
   signupViewer: 0,      // inscription Internaute : gratuite (plus d'audience = plus de ventes)

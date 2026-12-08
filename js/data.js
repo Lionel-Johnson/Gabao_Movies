@@ -187,12 +187,17 @@ GM.PROVIDERS = [
  {id:'pv7',n:'Ballet Akébé',cat:'choreo',city:'Libreville',r:4.8,pal:['#3b1236','#fcd116'],offers:{dancers:35000,choreo_create:200000},x:'Troupe de 12 danseurs pour clips, concerts et émissions TV.'}];
 
 /* Radios d'exemple (stream : URL du flux en ligne, MP3/AAC en https) */
+/* Radios gabonaises. Fréquences : Libreville. q / m / cc : recherche du flux dans l'annuaire ouvert Radio Browser (nom, motif, pays) quand aucune adresse n'est fixée dans js/config.js › radioStreams. */
 GM.RADIOS = [
- {id:'rd1',n:'Africa N°1',real:1,city:'Libreville',g:'Radio panafricaine francophone',pal:['#0b3d24','#fcd116'],stream:''},
- {id:'rd2',n:'Radio Gabon',real:1,city:'Libreville',g:'Radio nationale (service public)',pal:['#0a3a4a','#00e0a0'],stream:''},
- {id:'rd3',n:'Hit Radio Gabon',real:1,f:'98.5',city:'Libreville',g:'Hits · pop',pal:['#1a2350','#3a75c4'],stream:''},
- {id:'rd4',n:'Urban FM',real:1,g:'Radio privée · lancée en 2010',pal:['#5b0b3f','#fcd116'],stream:''},
- {id:'rd5',n:'Top FM',real:1,g:'Radio privée · lancée en 2001',pal:['#4a2a0a','#ff9a3a'],stream:''}];
+ {id:'rd1',n:'Africa N°1',real:1,city:'Libreville',g:'Radio panafricaine francophone',pal:['#0b3d24','#fcd116'],stream:'',q:'Africa N°1',m:'africa\\s*(n|no)\\W*1'},
+ {id:'rd2',n:'Radio Gabon',real:1,city:'Libreville',g:'Radio nationale (service public) · RTG Chaîne 1',pal:['#0a3a4a','#00e0a0'],stream:'',q:'Radio Gabon',cc:'GA'},
+ {id:'rd3',n:'Hit Radio Gabon',real:1,f:'98.5',city:'Libreville',g:'Hits · pop',pal:['#1a2350','#3a75c4'],stream:'',q:'Hit Radio Gabon',cc:'GA'},
+ {id:'rd4',n:'Urban FM',real:1,f:'104.5',city:'Libreville',web:'https://urbanfm.fm/',g:'Radio privée · lancée en 2010',pal:['#5b0b3f','#fcd116'],stream:'',q:'Urban FM',cc:'GA'},
+ {id:'rd5',n:'Top FM',real:1,f:'105.5',city:'Libreville',g:'Radio privée · lancée en 2001',pal:['#4a2a0a','#ff9a3a'],stream:'',q:'Top FM',cc:'GA'},
+ {id:'rd6',n:'Nostalgie Gabon',real:1,f:'93.0',city:'Libreville',g:'Radio musicale',pal:['#3b1236','#f2efe6'],stream:'',q:'Nostalgie Gabon',cc:'GA'},
+ {id:'rd7',n:'Radio Bonne Nouvelle (RBN)',real:1,f:'95.5',city:'Libreville',g:'Radio religieuse et communautaire',pal:['#0e5a6e','#fcd116'],stream:'',q:'Bonne Nouvelle',m:'bonne\\s*nouvelle|rbn',cc:'GA'},
+ {id:'rd8',n:'Radio Émergence',real:1,f:'91.6',city:'Libreville',g:'Radio scolaire (ministère de l\'Éducation nationale)',pal:['#24512c','#fcd116'],stream:'',q:'Emergence',m:'[ée]mergence',cc:'GA'},
+ {id:'rd9',n:'Eben Radio',real:1,g:'Webradio · lancée en 2013',pal:['#5a0b2a','#ff9a3a'],stream:'',q:'Eben Radio',m:'eben',cc:'GA'}];
 
 /* Partenaires institutionnels.
    signed:false affiche « Partenariat en cours » ; passez à true quand la convention est signée. */

@@ -669,20 +669,44 @@ function paySreq(r){const it=svcFind(r.item);payOpen({kind:'service',id:r.id,amt
 /* ---------- 21. Radio en ligne ---------- */
 function radioList(){
  const uu=users.filter(u=>u.role==='radio'&&active(u)).map((u,i)=>({id:u.id,n:pubName(u),f:(u.radio||{}).f,city:u.city,g:(u.radio||{}).g||u.bio,stream:(u.radio||{}).stream,logo:u.logo||u.photo,pal:[CH_COL[i%CH_COL.length],'#fcd116'],user:1}));
- return [...uu,...RADIOS];
+ return [...uu,...RADIOS.map(r=>({...r,stream:((CONFIG.radioStreams||{})[r.id])||r.stream}))];
 }
+/* Adresses de flux d'une radio : une adresse ou une liste (essayées dans l'ordre) ; https obligatoire */
+const streamsOf=r=>[].concat(r.stream||[]).map(s=>String(s).trim()).filter(s=>/^https:\/\//.test(s));
 let radioOn=null;
 function renderRadio(){
- $('#radioList').innerHTML=radioList().map(r=>`<article class="radio glass rv${radioOn===r.id?' on':''}" style="--rc:${r.pal[0]};--ry:${r.pal[1]}"><div class="rlogo">${r.logo?`<img src="${esc(r.logo)}" alt="">`:`<span>${esc(initials(r.n))}</span>`}<i class="rwave"></i></div><div class="rinfo"><b>${esc(r.n)}</b><small>${r.f?`<span class="fm">FM ${esc(r.f)}</span> · `:''}📍 ${esc(r.city||'Gabon')}</small><p>${esc(r.g||'')}</p></div><button class="rplay" data-radio="${esc(r.id)}" aria-label="${esc((radioOn===r.id?T('r_stop'):T('r_listen'))+' '+r.n)}">${radioOn===r.id?ICON_PAUSE:ICON_PLAY}</button>${r.stream?'':`<span class="tag kt rdemo">${T('r_demo')}</span>`}</article>`).join('');
+ $('#radioList').innerHTML=radioList().map(r=>`<article class="radio glass rv${radioOn===r.id?' on':''}" style="--rc:${r.pal[0]};--ry:${r.pal[1]}"><div class="rlogo">${r.logo?`<img src="${esc(r.logo)}" alt="">`:`<span>${esc(initials(r.n))}</span>`}<i class="rwave"></i></div><div class="rinfo"><b>${esc(r.n)}</b><small>${r.f?`<span class="fm">FM ${esc(r.f)}</span> · `:''}📍 ${esc(r.city||'Gabon')}</small><p>${esc(r.g||'')}</p></div><button class="rplay" data-radio="${esc(r.id)}" aria-label="${esc((radioOn===r.id?T('r_stop'):T('r_listen'))+' '+r.n)}">${radioOn===r.id?ICON_PAUSE:ICON_PLAY}</button>${streamsOf(r).length||r.q?'':(r.web?`<a class="tag kt rdemo" href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">${T('r_site')}</a>`:`<span class="tag kt rdemo">${T('r_demo')}</span>`)}</article>`).join('');
  const u=me();$('#radioCta').innerHTML=u&&u.role==='radio'?`<button class="btn" data-go="vAccount">${T('my_radio')}</button>`:`<button class="btn" data-go="vAccount">${T('r_join')}</button>`;
  rv();
 }
-function radioPlay(id){
+/* Recherche d'un flux public dans l'annuaire ouvert Radio Browser (https uniquement), gardée 3 jours */
+const RB=['de1','nl1','at1'].map(s=>`https://${s}.api.radio-browser.info`);
+async function findStreams(r){
+ const key='rb_'+r.id,c=DB.local.get(key,null);
+ if(c&&c.at>Date.now()-864e5*3&&c.urls&&c.urls.length)return c.urls;
+ for(const h of RB){
+  try{
+   const res=await fetch(`${h}/json/stations/search?name=${encodeURIComponent(r.q)}&${r.cc?'countrycode='+r.cc+'&':''}hidebroken=true&order=clickcount&reverse=true&limit=20`);
+   if(!res.ok)continue;
+   const re=new RegExp(r.m||r.q.replace(/[^\w ]/g,'.?'),'i');
+   const U=[...new Set((await res.json()).filter(s=>re.test(s.name)).map(s=>s.url_resolved||s.url).filter(x=>/^https:\/\//.test(x)))].slice(0,4);
+   if(U.length)DB.local.set(key,{at:Date.now(),urls:U});
+   return U;
+  }catch(e){}
+ }
+ return [];
+}
+async function radioPlay(id){
  if(radioOn===id){radioStop();return}
  const r=radioList().find(x=>x.id===id);if(!r)return;
- if(!r.stream){toast(T('r_nostream'));return}
- const a=$('#radioAudio');a.src=r.stream;a.play().then(()=>{}).catch(()=>{toast(T('r_fail'));radioStop()});
+ let S=streamsOf(r);
+ if(!S.length&&r.q){toast(T('r_search'));S=await findStreams(r)}
+ if(!S.length){toast(T('r_nostream'));return}
+ const a=$('#radioAudio');let n=0;
+ const fail=k=>{if(radioOn!==id||k!==n)return;if(++n<S.length)go();else{toast(T('r_fail'));radioStop()}};
+ const go=()=>{const k=n;a.onerror=()=>fail(k);a.src=S[k];a.play().catch(()=>fail(k))};
  radioOn=id;$('#radioBar').classList.remove('hide');$('#radioNow').innerHTML=`<span class="dot-live"></span><b>${esc(r.n)}</b><small>${r.f?'FM '+esc(r.f)+' · ':''}${T('now_playing')}</small>`;
+ go();
  if(curView==='vRadio')renderRadio();
 }
 function radioStop(){const a=$('#radioAudio');a.pause();a.removeAttribute('src');a.load();radioOn=null;$('#radioBar').classList.add('hide');if(curView==='vRadio')renderRadio()}
