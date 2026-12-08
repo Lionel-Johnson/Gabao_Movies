@@ -1,4 +1,3 @@
-# Gabao_Movies
 # Gabao Movies
 
 **La plateforme gabonaise du cinéma, de la musique et des arts, faite au Gabon, pour le Gabon.**
