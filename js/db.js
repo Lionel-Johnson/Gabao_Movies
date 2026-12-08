@@ -48,7 +48,12 @@ const DB = {
  async put(key, obj) {
   const arr = LS.get(key, []); const i = arr.findIndex(x => x.id === obj.id);
   if (i < 0) arr.unshift(obj); else arr[i] = obj; LS.set(key, arr); emit(key, obj);
-  if (DB.on) { const { error } = await sb.from(MAP[key]).upsert({ id: obj.id, data: obj }); if (error) console.warn('[Gabao] écriture', key, error.message) }
+  if (DB.on) {
+   /* Nouvelle demande de partenariat (visiteur non connecté) : simple insertion — un « upsert » exige le droit de lecture, réservé à l'administration */
+   const t = sb.from(MAP[key]), row = { id: obj.id, data: obj };
+   const { error } = await (key === 'preq' && i < 0 ? t.insert(row) : t.upsert(row));
+   if (error) console.warn('[Gabao] écriture', key, error.message)
+  }
   return obj;
  },
  /* Remplace toute la collection locale (et écrit chaque élément modifié en base) */
@@ -73,7 +78,18 @@ const DB = {
  /* Comptes Supabase : le numéro de téléphone sert d'identifiant (adresse technique tel@gabaomovies.app). */
  async signUp(phone, pw) { if (!DB.on) return { ok: true }; const { data, error } = await sb.auth.signUp({ email: phone + '@gabaomovies.app', password: pw }); return error ? { ok: false, msg: error.message } : { ok: true, uid: data.user && data.user.id } },
  async signIn(phone, pw) { if (!DB.on) return { ok: true }; const { data, error } = await sb.auth.signInWithPassword({ email: phone + '@gabaomovies.app', password: pw }); return error ? { ok: false, msg: error.message } : { ok: true, uid: data.user.id } },
- async signOut() { if (DB.on) await sb.auth.signOut() }
+ async signOut() { if (DB.on) await sb.auth.signOut() },
+ /* Le compte connecté est-il administrateur ? Réponse du SERVEUR (fonction is_admin() de la base, liée à la table « admins »).
+    Hors Supabase (démonstration) ou sans session : toujours false. Le navigateur ne peut pas se déclarer administrateur lui-même. */
+ async isAdmin() {
+  if (!DB.on) return false;
+  try {
+   const { data: s } = await sb.auth.getSession();
+   if (!s || !s.session) return false;
+   const { data, error } = await sb.rpc('is_admin');
+   return !error && data === true;
+  } catch (e) { return false }
+ }
 };
 
 /* Réglages globaux (objet unique, ligne « global » en base) */

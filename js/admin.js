@@ -52,8 +52,8 @@ function gate(){
  $('#fGate input').focus();
 }
 async function gateSubmit(d){
- if(DB.on){const ph=String(d.phone).replace(/\D/g,'');const r=await DB.signIn(ph,d.pw);if(!r.ok){$('#gateErr').textContent='Identifiants incorrects.';return}
-  const {data}=await DB.sb.from('admins').select('uid').eq('uid',r.uid).maybeSingle();if(!data){$('#gateErr').textContent="Ce compte n'est pas administrateur.";await DB.signOut();return}}
+ if(DB.on){const ph=String(d.phone).replace(/\D/g,'').replace(/^241/,'');const r=await DB.signIn(ph,d.pw);if(!r.ok){$('#gateErr').textContent='Identifiants incorrects.';return}
+  if(!await DB.isAdmin()){$('#gateErr').textContent="Ce compte n'est pas administrateur.";await DB.signOut();return}}
  else if(String(d.pin)!==String(CONFIG.adminPin)){$('#gateErr').textContent='Code incorrect.';return}
  sessionStorage.setItem(SKEY,'1');start();
 }
@@ -316,5 +316,10 @@ async function start(){
  const mb=document.createElement('button');mb.id='menuBtn';mb.className='btn sm menu-adm';mb.textContent='☰ Menu';$('.ahead').prepend(mb);
  load();const h=location.hash.slice(1);go(SECS.some(s=>s[0]===h)?h:'dash');tick();setInterval(tick,1000);
 }
-DB.init().then(()=>{if(sessionStorage.getItem(SKEY))start();else gate()});
+/* Avec Supabase, l'accès se décide UNIQUEMENT sur la réponse du serveur (compte administrateur), jamais sur une marque gardée dans le navigateur.
+   Un administrateur déjà connecté sur le site entre directement ; tout autre visiteur voit la porte de connexion. */
+DB.init().then(async()=>{
+ if(DB.on){if(await DB.isAdmin())start();else gate();return}
+ if(sessionStorage.getItem(SKEY))start();else gate();
+});
 }

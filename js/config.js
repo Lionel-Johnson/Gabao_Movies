@@ -5,8 +5,8 @@ window.GM = window.GM || {};
 GM.CONFIG = {
  /* Base de données Supabase : laissez vide pour le mode démonstration (données gardées dans le navigateur).
     Supabase › Project Settings › API : copiez « Project URL » et la clé « anon public ». */
- supabaseUrl: '',
- supabaseKey: '',
+ supabaseUrl: 'https://zxbkywjnnhlbmxcxuhdf.supabase.co',
+ supabaseKey: 'sb_publishable_DOai7yB5l7yyKpj8HuHoog_zmJULchT', // clé publique (publishable) : sans danger dans le navigateur, la sécurité repose sur les règles RLS
 
  /* Code d'accès au back-office (admin.html) en mode démonstration. CHANGEZ-LE avant la mise en ligne.
     Avec Supabase, l'accès passe par un compte dont le rôle est « admin » (voir supabase/schema.sql). */
@@ -33,17 +33,6 @@ GM.CONFIG = {
   servicePct: 10,       // % de frais de mise en relation sur le tarif d'un prestataire
   serviceMin: 2000,     // minimum des frais de mise en relation
   serviceAuto: 3000     // frais si le client laisse Gabao Movies choisir le prestataire
- },
-
- /* Compteur de visites affiché dans le header.
-    Service gratuit de compteur (API « abacus ») : une visite est comptée une fois par session de navigation.
-    namespace / key : identifiants uniques de VOTRE compteur (lettres, chiffres, tirets). enabled:false masque le compteur.
-    Si le service est injoignable, le site affiche le nombre de visites enregistrées sur l'appareil du visiteur. */
- visits: {
-  enabled: true,
-  endpoint: 'https://abacus.jasoncameron.dev',
-  namespace: 'gabao-movies-lionel-concept',
-  key: 'visites'
  },
 
  /* true : chaque publication attend la validation du back-office avant d'être visible */

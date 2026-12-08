@@ -129,7 +129,7 @@ const pic=(it,w,h)=>it.img?`<img src="${esc(it.img)}" alt="" loading="lazy">`:ar
 const glow=it=>(it.pal||[])[2]||'#fcd116';
 
 /* ---------- 4. Composants ---------- */
-const tag=it=>it.info?`<span class="tag">${esc(T('k_'+it.k))}</span>`:(it.price?`<span class="tag paid">${fcfa(it.price)}</span>`:`<span class="tag free">${T('free')}</span>`)+(adult(it)?` <span class="tag t18" title="${esc(T('adult_t'))}">18+</span>`:'');
+const tag=it=>(it.price?`<span class="tag paid">${fcfa(it.price)}</span>`:`<span class="tag free">${T('free')}</span>`)+(adult(it)?` <span class="tag t18" title="${esc(T('adult_t'))}">18+</span>`:'');
 const b18=it=>adult(it)?`<span class="b18" aria-label="${esc(T('adult_t'))}">18+</span>`:'';
 const ktag=k=>`<span class="tag kt k-${k}"><span class="kdot"></span> ${T('k_'+k)}</span>`;
 const card=(it,wide)=>`<button class="card${wide?' wide':''}" data-open="${esc(it.id)}" aria-label="${esc(it.t)}" style="--glow:${glow(it)}">${wide?pic(it,400,250):pic(it,300,450)}${tag(it).replace(/ <span class="tag t18".*$/,'')}${it.k==='clip'?'<span class="kb">CLIP</span>':''}${b18(it)}</button>`;
@@ -138,9 +138,9 @@ const peopleChip=(id,label)=>{const t=tal(id);return t?`<button data-talent="${t
 function tcard(t){
  const films=t.films.map(find).filter(Boolean);
  return `<div class="tcard rv" data-tc="${t.id}" style="--glow:${t.pal[1]}99;--tc:${t.pal[1]}"><div class="tin">
-  <button class="tface tfront" aria-expanded="false" aria-label="${esc(t.n)} — ${esc(T('tap_bio'))}">${face(t)}<span class="trole">${esc(role(t))}</span><span class="tplate"><b>${esc(t.n)}</b><small>${esc([role(t),t.city].filter(Boolean).join(' · '))}</small><span class="hint">${esc(T('tap_bio'))}</span></span></button>
-  <div class="tface tback" inert><span class="r">${esc(role(t))}${t.fol?' · '+esc(T('n_fol',{n:kfmt(t.fol)})):''}</span><h3>${esc(t.n)}</h3>
-   ${(t.city||t.born||t.since)?`<dl>${t.city?`<dt>${T('city')}</dt><dd>${esc(t.city)}</dd>`:''}${t.born?`<dt>${T('born')}</dt><dd>${t.born}</dd>`:''}${t.since?`<dt>${T('debut')}</dt><dd>${t.since}</dd>`:''}</dl>`:''}
+  <button class="tface tfront" aria-expanded="false" aria-label="${esc(t.n)} — ${esc(T('tap_bio'))}">${face(t)}<span class="trole">${esc(role(t))}</span><span class="tplate"><b>${esc(t.n)}</b><small>${esc(role(t))} · ${esc(t.city)}</small><span class="hint">${esc(T('tap_bio'))}</span></span></button>
+  <div class="tface tback" inert><span class="r">${esc(role(t))} · ${esc(T('n_fol',{n:kfmt(t.fol)}))}</span><h3>${esc(t.n)}</h3>
+   <dl><dt>${T('city')}</dt><dd>${esc(t.city)}</dd><dt>${T('born')}</dt><dd>${t.born}</dd><dt>${T('debut')}</dt><dd>${t.since}</dd></dl>
    <div class="bio"><p>${esc(bio(t))}</p>${films.length?`<div class="sub">${T('filmo')}</div><div class="fl">${films.map(f=>`<button data-open="${f.id}">${esc(f.t)}</button>`).join('')}</div>`:''}${t.works&&t.works.length?`<div class="sub">${T('works')}</div><p>${t.works.map(w=>'🎨 '+esc(w)).join('<br>')}</p>`:''}${t.awards.length?`<div class="sub">${T('awards')}</div><p>${t.awards.map(a=>'🏆 '+esc(a)).join('<br>')}</p>`:''}</div>
    <div class="ta"><button class="btn sm" data-tflip>${T('back')}</button><button class="btn sm pri" data-talent="${t.id}">${T('full_bio')}</button></div>
   </div></div></div>`;
@@ -186,14 +186,14 @@ let pvSide=null,pvModal=null;
 const CH=[['all','cat_all'],['film','cat_film'],['serie','cat_serie'],['clip','cat_clip'],['doc','cat_doc'],['court','cat_court'],['free','cat_free']];
 function renderHome(){
  $('#chips').innerHTML=CH.map(([k,l])=>`<button class="chip${filt===k?' on':''}" data-f="${k}">${T(l)}</button>`).join('');
- const L=all().filter(i=>filt==='all'||(filt==='free'?(!i.price&&!i.info):i.k===filt));
- const heroItems=(filt==='all'?CATALOG.filter(i=>i.top||i.hero).sort((a,b)=>(a.top||99)-(b.top||99)):L).slice(0,5);
+ const L=all().filter(i=>filt==='all'||(filt==='free'?!i.price:i.k===filt));
+ const heroItems=(filt==='all'?CATALOG.filter(i=>i.top).sort((a,b)=>a.top-b.top):L).slice(0,5);
  $('#hero').innerHTML=heroItems.map(it=>`<button class="slide" data-open="${esc(it.id)}" style="--glow:${glow(it)}">${pic({...it,t:''},800,450)}<span class="hudc"></span><span class="meta"><strong>${esc(it.t)}</strong>${tag(it)}<span class="note">${esc([gen(it.g),it.y,dur(it.d)].filter(Boolean).join(' · '))}</span></span></button>`).join('')||`<p class="empty">${T('no_content')}</p>`;
  $('#dots').innerHTML=heroItems.map((_,i)=>`<button aria-label="${i+1}" data-dot="${i}" class="${i?'':'on'}"></button>`).join('');
  $('#rChan').innerHTML=chanList().map(c=>`<button class="chan" data-ch="${esc(c.id)}" style="--cc:${c.c==='#000'?'#fcd116':c.c}"><div style="background:${c.c}">${c.img?`<img src="${esc(c.img)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(c.n.split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase())}</div>${c.isNew?`<span class="cnew">${T('new_badge')}</span>`:''}${esc(c.n)}</button>`).join('');
  const rows=[];const rail=h=>`<div class="rail">${h}</div>`;
  if(filt==='all'){
-  if(CATALOG.some(i=>i.top))rows.push(['r_top10',rail(CATALOG.filter(i=>i.top).sort((a,b)=>a.top-b.top).map(i=>`<div class="top10"><span>${i.top}</span>${card(i)}</div>`).join(''))]);
+  rows.push(['r_top10',rail(CATALOG.filter(i=>i.top).sort((a,b)=>a.top-b.top).map(i=>`<div class="top10"><span>${i.top}</span>${card(i)}</div>`).join(''))]);
   const soon=releases().filter(r=>r.at>=sod(Date.now())).slice(0,8);
   if(soon.length)rows.push(['r_soon',rail(soon.map(soonCard).join('')),'vAgenda']);
   rows.push(['r_new',ups.length?rail(ups.map(i=>card(i)).join('')):`<p class="empty">${T('no_uploads')}</p>`]);
@@ -204,25 +204,24 @@ function renderHome(){
  sec('r_clips',L.filter(i=>i.k==='clip'),1);
  sec('r_docs',L.filter(i=>i.k==='doc'),1);
  sec('r_courts',L.filter(i=>i.k==='court'));
- sec('r_free',L.filter(i=>!i.price&&!i.info));
+ sec('r_free',L.filter(i=>!i.price));
  $('#rows').innerHTML=rows.map(([t,h,go])=>`<section class="row rv"><h2 class="ttl">${T(t)}${go?`<button class="more" data-go="${go}">${T('see_agenda')}</button>`:''}</h2>${h}</section>`).join('')||`<p class="empty">${T('no_content')}</p>`;
  renderSide();rv();
 }
 function renderSide(){
  if(pvSide)pvSide.stop();
- const P=all().filter(i=>!i.info);const cur=pvSide&&pvSide.it?pvSide.it.id:(P[0]||{}).id;
- $('#pvPanel').hidden=!P.length;if(P.length)$('#pvPanel').innerHTML=`<div class="pv-head"><h2 class="ttl" id="pvTitle">${T('preview_title')}</h2><span class="pv-badge">HD · 30 s</span></div><div id="pvRoot"></div><div class="pv-info" id="pvInfo"></div><p class="note" style="margin:6px 0 0">${T('preview_hint')}</p><div class="pv-pick" id="pvPick">${P.slice(0,16).map(i=>`<button data-pvsel="${esc(i.id)}" aria-label="${esc(i.t)}">${pic(i,120,180)}</button>`).join('')}</div>`;
- if(P.length){pvSide=new Preview($('#pvRoot'));pvSelect(cur,false)}
+ const cur=pvSide&&pvSide.it?pvSide.it.id:'c1';
+ $('#pvPanel').innerHTML=`<div class="pv-head"><h2 class="ttl" id="pvTitle">${T('preview_title')}</h2><span class="pv-badge">HD · 30 s</span></div><div id="pvRoot"></div><div class="pv-info" id="pvInfo"></div><p class="note" style="margin:6px 0 0">${T('preview_hint')}</p><div class="pv-pick" id="pvPick">${all().slice(0,16).map(i=>`<button data-pvsel="${esc(i.id)}" aria-label="${esc(i.t)}">${pic(i,120,180)}</button>`).join('')}</div>`;
+ pvSide=new Preview($('#pvRoot'));pvSelect(cur,false);
  renderHub();
- $('#spotPanel').innerHTML=`<h2 class="ttl" id="spotTitle">${T('spot_title')}<button class="more" data-go="vTalents">${T('see_talents')}</button></h2><p class="note" style="margin:4px 0 10px">${T('spot_lead')}</p><div class="trail">${[...TALENTS].sort((a,b)=>(b.fol||0)-(a.fol||0)).slice(0,6).map(tcard).join('')}</div>`;
+ $('#spotPanel').innerHTML=`<h2 class="ttl" id="spotTitle">${T('spot_title')}<button class="more" data-go="vTalents">${T('see_talents')}</button></h2><p class="note" style="margin:4px 0 10px">${T('spot_lead')}</p><div class="trail">${[...TALENTS].sort((a,b)=>b.fol-a.fol).slice(0,6).map(tcard).join('')}</div>`;
 }
 function pvSelect(id,auto){
  const it=find(id);if(!it||!pvSide)return;pvSide.load(it,auto);
  $('#pvInfo').innerHTML=`<div><b>${esc(it.t)}</b><span class="note">${esc([gen(it.g),it.y,dur(it.d)].filter(Boolean).join(' · '))}</span></div>${tag(it)}<button class="btn sm" data-open="${esc(it.id)}">${T('see_sheet')}</button>`;
  $$('#pvPick button').forEach(b=>b.classList.toggle('on',b.dataset.pvsel===id));
 }
-const HUB_ALL=['cal','views','best','sales','awards','stars','papa'];
-const hubTabs=()=>HUB_ALL.filter(k=>k==='awards'?AWARDS.list.length:k==='papa'?PAPARAZZI.length:k==='sales'?all().some(i=>i.price):k==='best'?all().some(i=>i.r):k==='views'?all().some(i=>vCount(i)>0):true);
+const HUB=['cal','views','best','sales','awards','stars','papa'];
 function renderHub(){
  const yr=Math.max(...CATALOG.map(i=>i.y));
  const lab={cal:T('tab_cal'),views:T('tab_views'),best:T('tab_best',{y:yr}),sales:T('tab_sales'),awards:T('tab_awards'),stars:T('tab_stars'),papa:T('tab_papa')};
@@ -235,9 +234,9 @@ function renderHub(){
  if(hubTab==='sales')body=rk(all().filter(i=>i.price).sort((a,b)=>sCount(b)-sCount(a)).slice(0,8),sCount,i=>T('n_sales',{n:num(sCount(i))})+' · '+fcfa(i.price));
  if(hubTab==='awards')body=`<p class="note" style="margin:0 0 8px">🏆 ${esc(AWARDS.edition)}</p>`+awardsHTML();
  if(hubTab==='stars'){const grp=[['f_cast',t=>t.role==='actor'||t.role==='actress',3],['f_dir',t=>t.role==='director',2],['f_prod',t=>t.role==='producer',2],['f_art',t=>t.role==='artist',2],['f_arts',t=>t.role==='art',2]];
-  body=grp.map(([l,f,n])=>`<p class="note" style="margin:10px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px">${T(l)}</p><ol class="rank">${TALENTS.filter(f).sort((a,b)=>(b.fol||0)-(a.fol||0)).slice(0,n).map((t,i)=>`<li><button data-talent="${t.id}"><span class="n">${i+1}</span><span class="th rd">${face(t)}</span><span><b>${esc(t.n)}</b><small>${esc(role(t))}${t.fol?' · '+T('n_fol',{n:kfmt(t.fol)}):''}</small></span></button></li>`).join('')}</ol>`).join('')}
+  body=grp.map(([l,f,n])=>`<p class="note" style="margin:10px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px">${T(l)}</p><ol class="rank">${TALENTS.filter(f).sort((a,b)=>b.fol-a.fol).slice(0,n).map((t,i)=>`<li><button data-talent="${t.id}"><span class="n">${i+1}</span><span class="th rd">${face(t)}</span><span><b>${esc(t.n)}</b><small>${esc(role(t))} · ${T('n_fol',{n:kfmt(t.fol)})}</small></span></button></li>`).join('')}</ol>`).join('')}
  if(hubTab==='papa')body=`<div class="papa mini">${PAPARAZZI.slice(0,4).map(snapFig).join('')}</div><button class="btn more-link" data-go="vNews">${T('see_news')}</button>`;
- $('#hubPanel').innerHTML=`<div class="hub-head"><h2 class="ttl" id="hubTitle">${T('hub_title')}</h2><p class="note">${T('hub_lead')}</p></div><div class="htabs" role="tablist">${hubTabs().map(k=>`<button role="tab" aria-selected="${k===hubTab}" data-hub="${k}">${esc(lab[k])}</button>`).join('')}</div><div class="hbody" role="tabpanel">${body}</div>`;
+ $('#hubPanel').innerHTML=`<div class="hub-head"><h2 class="ttl" id="hubTitle">${T('hub_title')}</h2><p class="note">${T('hub_lead')}</p></div><div class="htabs" role="tablist">${HUB.map(k=>`<button role="tab" aria-selected="${k===hubTab}" data-hub="${k}">${esc(lab[k])}</button>`).join('')}</div><div class="hbody" role="tabpanel">${body}</div>`;
 }
 const awardsHTML=()=>`<div class="aw">${AWARDS.list.map(a=>{const w=a.w[0]==='t'?tal(a.w):find(a.w);if(!w)return'';return `<button ${a.w[0]==='t'?`data-talent="${w.id}"`:`data-open="${w.id}"`}><span class="tro"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v3h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13H8a4 4 0 0 1-4-4V6h3zm-1 5v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V8zm12 0h-1v1a5 5 0 0 1-.2 1.8A2 2 0 0 0 18 9z"/></svg></span><span><small>${T(a.cat)}</small><b>${esc(w.n||w.t)}</b></span></button>`}).join('')}</div>`;
 const snapFig=p=>`<figure class="snap"><div class="ph">${snap(p)}</div><figcaption>${esc((lang==='en'&&p.t_en)||p.t)}<small>📍 ${esc(p.place)} · ${esc(fmtD(p.at,{day:'numeric',month:'short'}))}</small></figcaption></figure>`;
@@ -248,8 +247,8 @@ const LT=['catalog','owned','list'],LK=[['all','cat_all'],['film','cat_film'],['
 const LS=[['pop','sort_pop'],['new','sort_new'],['rate','sort_rate'],['price','sort_price'],['az','sort_az']];
 function renderLib(){
  const A=all(),u=me();
- const hours=Math.round(A.filter(i=>!i.info).reduce((s,i)=>s+mins(i.d),0)/60);
- $('#libStats').innerHTML=[[A.length,'st_titles','var(--y)'],[hours,'st_hours','var(--cy)'],[A.filter(i=>!i.price&&!i.info).length,'st_free','#19c977'],[chanList().length,'st_creators','#6fa2ec']].map(([n,l,c])=>`<div style="--sc:${c}"><b>${num(n)}</b><span>${T(l)}</span></div>`).join('');
+ const hours=Math.round(A.reduce((s,i)=>s+mins(i.d),0)/60);
+ $('#libStats').innerHTML=[[A.length,'st_titles','var(--y)'],[hours,'st_hours','var(--cy)'],[A.filter(i=>!i.price).length,'st_free','#19c977'],[chanList().length,'st_creators','#6fa2ec']].map(([n,l,c])=>`<div style="--sc:${c}"><b>${num(n)}</b><span>${T(l)}</span></div>`).join('');
  $('#libTabs').innerHTML=LT.map(k=>`<button role="tab" aria-selected="${k===libTab}" data-lt="${k}">${T('tab_'+k)}</button>`).join('');
  $('#libChips').innerHTML=LK.map(([k,l])=>`<button class="chip${libK===k?' on':''}" data-lk="${k}">${T(l)}</button>`).join('');
  const sel=$('#libSort');sel.innerHTML=LS.map(([k,l])=>`<option value="${k}"${k===libSort?' selected':''}>${T(l)}</option>`).join('');
@@ -258,9 +257,9 @@ function renderLib(){
  let L=A;
  if(libTab==='owned')L=L.filter(i=>(i.price&&owns(u,i))||(u&&i.owner===u.id));
  if(libTab==='list')L=L.filter(i=>favs.includes(i.id));
- L=L.filter(i=>libK==='all'||(libK==='free'?(!i.price&&!i.info):i.k===libK));
+ L=L.filter(i=>libK==='all'||(libK==='free'?!i.price:i.k===libK));
  if(q)L=L.filter(i=>[i.t,i.g,gen(i.g),syn(i),chName(i.ch),i.ownerName,...(i.cast||[]).map(id=>(tal(id)||{}).n)].join(' ').toLowerCase().includes(q));
- const S={pop:(a,b)=>vCount(b)-vCount(a),new:(a,b)=>(b.at||Date.UTC(b.y||1900,0))-(a.at||Date.UTC(a.y||1900,0)),rate:(a,b)=>(b.r||0)-(a.r||0),price:(a,b)=>(a.price||0)-(b.price||0),az:(a,b)=>a.t.localeCompare(b.t,LOC())};
+ const S={pop:(a,b)=>vCount(b)-vCount(a),new:(a,b)=>(b.at||Date.UTC(b.y,0))-(a.at||Date.UTC(a.y,0)),rate:(a,b)=>(b.r||0)-(a.r||0),price:(a,b)=>(a.price||0)-(b.price||0),az:(a,b)=>a.t.localeCompare(b.t,LOC())};
  L=[...L].sort(S[libSort]);
  $('#libCount').textContent=T('n_results',{n:L.length});
  const g=$('#libGrid');g.className='lib '+libView;
@@ -313,15 +312,13 @@ function renderTalents(){
 }
 function renderTalGrid(){
  const q=$('#talQ').value.trim().toLowerCase(),f=TK.find(x=>x[0]===talK)[2];
- const L=TALENTS.filter(f).filter(t=>!q||[t.n,t.city,role(t),bio(t)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.fol||0)-(a.fol||0));
+ const L=TALENTS.filter(f).filter(t=>!q||[t.n,t.city,role(t),bio(t)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.fol-a.fol);
  $('#talGrid').innerHTML=L.map(tcard).join('')||`<p class="empty" style="margin:0">${T('no_result')}</p>`;rv();
 }
 
 /* ---------- 10. Actualités, awards, paparazzi, partenaires ---------- */
 function renderNews(){
- $('#newsList').innerHTML=NEWS.map((n,i)=>`<article class="post rv"><div class="pic">${art({...n,id:'n'+i,t:''},640,320)}</div><div class="b"><span class="kick">${T('nc_'+n.c)} · ${esc(fmtD(n.at,{day:'numeric',month:'short',year:'numeric'}))}</span><h3>${esc((lang==='en'&&n.t_en)||n.t)}</h3><p>${esc((lang==='en'&&n.x_en)||n.x)}</p>${n.src?`<a class="newsrc" href="${esc(n.src)}" target="_blank" rel="noopener noreferrer">${T('news_src')} ↗</a>`:''}</div></article>`).join('');
- const noAw=!AWARDS.list.length,noPap=!PAPARAZZI.length;
- ['#awTitle','#awIntro','#awList'].forEach(q=>{const e=$(q);if(e)e.hidden=noAw});['#papaTitle','#papaIntro','#papaList'].forEach(q=>{const e=$(q);if(e)e.hidden=noPap});
+ $('#newsList').innerHTML=NEWS.map((n,i)=>`<article class="post rv"><div class="pic">${art({...n,id:'n'+i,t:''},640,320)}</div><div class="b"><span class="kick">${T('nc_'+n.c)} · ${esc(fmtD(n.at,{day:'numeric',month:'short',year:'numeric'}))}</span><h3>${esc((lang==='en'&&n.t_en)||n.t)}</h3><p>${esc((lang==='en'&&n.x_en)||n.x)}</p></div></article>`).join('');
  $('#awTitle').textContent='🏆 '+AWARDS.edition;
  $('#awList').innerHTML=awardsHTML().replace('class="aw"','class="aw awards"');
  $('#papaList').innerHTML=PAPARAZZI.map(snapFig).join('');rv();
@@ -364,7 +361,6 @@ function openDrawer(){
  $('#drawer').innerHTML=`<div class="drw" id="drw"><div class="drw-in glass" role="dialog" aria-modal="true" aria-label="${T('menu')}">
   <div style="display:flex;align-items:center;gap:10px"><img src="assets/logo/logo-icon.svg" alt="" width="44" height="44"><span class="logo" style="font-size:22px;flex:1">GABAO <b>MOVIES</b></span><button class="ico" data-dclose aria-label="${T('close')}" style="border:1px solid rgba(255,255,255,.2)">×</button></div>
   <div class="hud"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b class="clkTime">--:--:--</b><small class="clkDate"></small></span></div>
-  <div class="hud"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span><b class="visCount">—</b><small>${T('visits')}</small></span></div>
   <nav>${Object.keys(VIEWS).map(k=>`<button data-go="${k}" class="${k===curView?'on':''}">${T(NAV_I[k])}${k==='vChat'?'<span class="nb hide"></span>':''}</button>${k==='vServices'?['event','choreo'].map(c=>`<button class="dsub" data-sub="vServices:${c}">${SERVICES[c].icon} ${T('svc_'+c)}</button>`).join(''):''}`).join('')}</nav>
   <div><p class="note" style="margin:0 0 6px">${T('lang')}</p><div class="lang"><button data-lang="fr" class="${lang==='fr'?'on':''}">FR</button><button data-lang="en" class="${lang==='en'?'on':''}">EN</button></div></div>
   <div><p class="note" style="margin:0 0 6px">${T('contact')}</p><a class="hud" href="tel:+24174129812"><span><b style="font-family:Inter">074 12 98 12</b><small>lionelconcept1@gmail.com</small></span></a></div>
@@ -385,18 +381,18 @@ function openItem(id,preview){
  const fav=favs.includes(it.id);
  modal(`<div class="art" id="mArt">${backBtn()}<button class="x" data-close aria-label="${T('close')}">×</button><div class="art-in" id="mArtIn">${pic(it,800,450)}</div></div><div class="pad">
   <h3>${esc(it.t)}</h3><p class="note" style="margin:6px 0">${esc([T('k_'+it.k),gen(it.g),it.y,dur(it.d)].filter(Boolean).join(' · '))}${by?' · '+esc(by):''}</p>${tag(it)}
-  ${it.info?'':`<div class="meta-row">${it.r?`<span>${T('rating')} <b>★ ${it.r.toLocaleString(LOC())}</b></span>`:''}<span><b>${kfmt(vCount(it))}</b> ${T('views')}</span></div>`}
+  <div class="meta-row">${it.r?`<span>${T('rating')} <b>★ ${it.r.toLocaleString(LOC())}</b></span>`:''}<span><b>${kfmt(vCount(it))}</b> ${T('views')}</span></div>
   ${adult(it)?`<p class="warn18"><b>18+</b> ${T('adult_x')}</p>`:''}<p style="margin:8px 0 0">${esc(syn(it)||T('no_syn'))}</p>${ppl?`<div class="people">${ppl}</div>`:''}
-  <div class="acts">${it.info?`${it.link?`<a class="btn pri" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${T('ch_yt')}</a>`:''}${it.src?`<a class="btn" href="${esc(it.src)}" target="_blank" rel="noopener noreferrer">${T('news_src')}</a>`:''}`:`${ok?`<button class="btn pri" data-play="${esc(it.id)}">${T('watch')}</button>`:`<button class="btn pri" data-pay="${esc(it.id)}">${T('unlock')} · ${fcfa(it.price)}</button>`}<button class="btn" data-pvopen="${esc(it.id)}">${T('preview30')}</button>`}<button class="btn${fav?' on':''}" data-fav="${esc(it.id)}">${fav?T('mylist_in'):T('mylist_add')}</button></div>
-  ${it.info?`<p class="note">${T('info_note')}</p>`:''}${!ok&&!it.info?`<p class="note">${T('pass_hint',{d:PASS.days,p:fcfa(PASS.price)})}</p>`:''}</div>`);
+  <div class="acts">${ok?`<button class="btn pri" data-play="${esc(it.id)}">${T('watch')}</button>`:`<button class="btn pri" data-pay="${esc(it.id)}">${T('unlock')} · ${fcfa(it.price)}</button>`}<button class="btn" data-pvopen="${esc(it.id)}">${T('preview30')}</button><button class="btn${fav?' on':''}" data-fav="${esc(it.id)}">${fav?T('mylist_in'):T('mylist_add')}</button></div>
+  ${!ok?`<p class="note">${T('pass_hint',{d:PASS.days,p:fcfa(PASS.price)})}</p>`:''}</div>`);
  if(preview)startModalPreview(it);
 }
 function startModalPreview(it){const a=$('#mArt');if(!a||!it)return;a.classList.add('pv');if(pvSide)pvSide.pause();if(pvModal){pvModal.load(it,true);return}pvModal=new Preview($('#mArtIn'));pvModal.load(it,true)}
 function openTalent(id){
  const t=tal(id);if(!t)return;const films=t.films.map(find).filter(Boolean);
- modal(`<div style="position:relative;padding-top:56px">${backBtn()}<button class="x" data-close aria-label="${T('close')}">×</button><div class="tprof" style="--glow:${t.pal[1]}"><div class="ph">${face(t)}</div><div><span class="note" style="font-family:var(--hud);letter-spacing:1px;color:var(--y);text-transform:uppercase;font-size:11px">${esc(role(t))}</span><h3>${esc(t.n)}</h3><p class="note" style="margin:4px 0">${[t.city?'📍 '+esc(t.city):'',t.fol?T('n_fol',{n:kfmt(t.fol)}):''].filter(Boolean).join(' · ')}</p></div></div></div>
+ modal(`<div style="position:relative;padding-top:56px">${backBtn()}<button class="x" data-close aria-label="${T('close')}">×</button><div class="tprof" style="--glow:${t.pal[1]}"><div class="ph">${face(t)}</div><div><span class="note" style="font-family:var(--hud);letter-spacing:1px;color:var(--y);text-transform:uppercase;font-size:11px">${esc(role(t))}</span><h3>${esc(t.n)}</h3><p class="note" style="margin:4px 0">📍 ${esc(t.city)} · ${T('n_fol',{n:kfmt(t.fol)})}</p></div></div></div>
   <div class="pad"><h4 class="ttl" style="font-size:17px;margin:6px 0 8px">${T('full_bio')}</h4><p style="margin:0 0 10px">${esc(bio(t))}</p>
-  ${(t.born||t.since||t.train)?`<div class="meta-row">${t.born?`<span>${T('born')} <b>${t.born}</b></span>`:''}${t.since?`<span>${T('debut')} <b>${t.since}</b></span>`:''}${t.train?`<span>${T('training')} : <span style="color:var(--ink)">${esc(t.train)}</span></span>`:''}</div>`:''}
+  <div class="meta-row"><span>${T('born')} <b>${t.born}</b></span><span>${T('debut')} <b>${t.since}</b></span><span>${T('training')} : <span style="color:var(--ink)">${esc(t.train)}</span></span></div>
   ${t.awards.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('awards')}</h4><p style="margin:0">${t.awards.map(a=>'🏆 '+esc(a)).join('<br>')}</p>`:''}
   ${films.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('filmo')}</h4>`:''}${t.works&&t.works.length?`<h4 class="ttl" style="font-size:17px;margin:14px 0 8px">${T('works')}</h4><p style="margin:0">${t.works.map(w=>'🎨 '+esc(w)).join('<br>')}</p>`:''}</div>${films.length?`<div class="rail" style="padding:4px 18px 6px">${films.map(f=>card(f)).join('')}</div>`:''}`);
 }
@@ -409,12 +405,8 @@ function openRelease(id){
   ${r.ref&&find(r.ref)?`<p style="margin:8px 0 0">${esc(syn(find(r.ref)))}</p>`:''}
   <div class="acts">${r.ref&&find(r.ref)?`<button class="btn" data-open="${esc(r.ref)}">${T('see_sheet')}</button>`:''}${past?'':`<button class="btn${on?' on':''}" data-rem="${r.id}">${on?T('reminded'):T('remind')}</button><button class="btn pri" data-ics="${r.id}">${T('ics')}</button>`}</div></div>`);
 }
-function openChannel(id){const c=chanList().find(x=>x.id===id);if(!c)return;const ext=!!(c.yt||c.ig);const L=ext?[]:all().filter(i=>c.user?i.owner===c.id:i.ch===c.id);const u=c.user?users.find(x=>x.id===id):null;
- const kind=ext&&c.cat?T('ch_'+c.cat):(u?[roleName(u),u.city].filter(Boolean).join(' · '):T('a_chan'));
- const sub=ext?kind:`${kind} · ${L.length} ${T('st_titles').toLowerCase()}`;
- const desc=ext?(lang==='en'&&c.x_en?c.x_en:c.x):(u&&u.bio?u.bio:'');
- const lnk=(u,k,cls)=>u?`<a class="btn ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${T(k)}</a>`:'';
- modal(`${backBtn()}<div class="pad" style="position:relative;padding-top:64px"><button class="x" data-close aria-label="${T('close')}">×</button><div class="chead"><div class="clogo" style="background:${c.c}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.n.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.n)}</h3><p class="note" style="margin:4px 0">${esc(sub)}</p></div></div>${desc?`<p>${esc(desc)}</p>`:''}${ext?`<div class="acts chan-links">${lnk(c.yt,'ch_yt','pri')}${lnk(c.ig,'ch_ig','')}</div><p class="note">${T('ch_ext')}</p>`:`<div class="sgrid">${L.map(i=>card(i)).join('')||`<p class="note">${T('chan_empty')}</p>`}</div>`}</div>`)}
+function openChannel(id){const c=chanList().find(x=>x.id===id);if(!c)return;const L=all().filter(i=>c.user?i.owner===c.id:i.ch===c.id);const u=c.user?users.find(x=>x.id===id):null;
+ modal(`${backBtn()}<div class="pad" style="position:relative;padding-top:64px"><button class="x" data-close aria-label="${T('close')}">×</button><div class="chead"><div class="clogo" style="background:${c.c}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.n.slice(0,2).toUpperCase())}</div><div><h3>${esc(c.n)}</h3><p class="note" style="margin:4px 0">${u?esc([roleName(u),u.city].filter(Boolean).join(' · ')):T('a_chan')} · ${L.length} ${T('st_titles').toLowerCase()}</p></div></div>${u&&u.bio?`<p>${esc(u.bio)}</p>`:''}<div class="sgrid">${L.map(i=>card(i)).join('')||`<p class="note">${T('chan_empty')}</p>`}</div></div>`)}
 
 /* ---------- 13. Paiement Mobile Money ----------
    Tous les paiements arrivent sur le compte marchand de Gabao Movies (js/config.js › pay).
@@ -673,14 +665,14 @@ function radioList(){
 }
 let radioOn=null;
 function renderRadio(){
- $('#radioList').innerHTML=radioList().map(r=>`<article class="radio glass rv${radioOn===r.id?' on':''}" style="--rc:${r.pal[0]};--ry:${r.pal[1]}"><div class="rlogo">${r.logo?`<img src="${esc(r.logo)}" alt="">`:`<span>${esc(initials(r.n))}</span>`}<i class="rwave"></i></div><div class="rinfo"><b>${esc(r.n)}</b><small>${r.f?`<span class="fm">FM ${esc(r.f)}</span> · `:''}📍 ${esc(r.city||'Gabon')}</small><p>${esc(r.g||'')}</p>${r.src?`<p class="note">${T('r_src')} : ${esc(r.src)}</p>`:''}</div><button class="rplay" data-radio="${esc(r.id)}" aria-label="${esc((radioOn===r.id?T('r_stop'):T('r_listen'))+' '+r.n)}">${radioOn===r.id?ICON_PAUSE:ICON_PLAY}</button>${r.stream?'':(r.link?`<span class="tag kt rdemo">${T('r_ext')}</span>`:'')}</article>`).join('');
+ $('#radioList').innerHTML=radioList().map(r=>`<article class="radio glass rv${radioOn===r.id?' on':''}" style="--rc:${r.pal[0]};--ry:${r.pal[1]}"><div class="rlogo">${r.logo?`<img src="${esc(r.logo)}" alt="">`:`<span>${esc(initials(r.n))}</span>`}<i class="rwave"></i></div><div class="rinfo"><b>${esc(r.n)}</b><small>${r.f?`<span class="fm">FM ${esc(r.f)}</span> · `:''}📍 ${esc(r.city||'Gabon')}</small><p>${esc(r.g||'')}</p></div><button class="rplay" data-radio="${esc(r.id)}" aria-label="${esc((radioOn===r.id?T('r_stop'):T('r_listen'))+' '+r.n)}">${radioOn===r.id?ICON_PAUSE:ICON_PLAY}</button>${r.stream?'':`<span class="tag kt rdemo">${T('r_demo')}</span>`}</article>`).join('');
  const u=me();$('#radioCta').innerHTML=u&&u.role==='radio'?`<button class="btn" data-go="vAccount">${T('my_radio')}</button>`:`<button class="btn" data-go="vAccount">${T('r_join')}</button>`;
  rv();
 }
 function radioPlay(id){
  if(radioOn===id){radioStop();return}
  const r=radioList().find(x=>x.id===id);if(!r)return;
- if(!r.stream){if(r.link){window.open(r.link,'_blank','noopener');toast(T('r_ext_x'))}else toast(T('r_nostream'));return}
+ if(!r.stream){toast(T('r_nostream'));return}
  const a=$('#radioAudio');a.src=r.stream;a.play().then(()=>{}).catch(()=>{toast(T('r_fail'));radioStop()});
  radioOn=id;$('#radioBar').classList.remove('hide');$('#radioNow').innerHTML=`<span class="dot-live"></span><b>${esc(r.n)}</b><small>${r.f?'FM '+esc(r.f)+' · ':''}${T('now_playing')}</small>`;
  if(curView==='vRadio')renderRadio();
@@ -909,40 +901,12 @@ let io=null;
 function rv(){const els=$$('.rv:not(.in)');if(!('IntersectionObserver' in window)){els.forEach(x=>x.classList.add('in'));return}
  io=io||new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.06,rootMargin:'0px 0px -20px 0px'});els.forEach(x=>io.observe(x))}
 
-/* ---------- 18b. Compteur de visites (header) ----------
-   Une visite = une session de navigation. Compteur global via le service configuré dans js/config.js › visits ;
-   si le service est injoignable, repli sur le compteur de CET appareil (localStorage). */
-let visN=null;
-const fmtVis=n=>{try{return Number(n).toLocaleString(LOC())}catch(e){return String(n)}};
-function paintVisits(){if(visN!=null)$$('.visCount').forEach(x=>x.textContent=fmtVis(visN))}
-async function initVisits(){
- const cfg=(CONFIG&&CONFIG.visits)||{};
- if(cfg.enabled===false){$$('.hud-visits,.strip .sv').forEach(x=>x.remove());return}
- let counted=false;try{counted=sessionStorage.getItem('gm_visit_counted')==='1'}catch(e){}
- const base=(cfg.endpoint||'').replace(/\/+$/,''),ns=encodeURIComponent(cfg.namespace||'gabao-movies'),key=encodeURIComponent(cfg.key||'visites');
- try{
-  if(!base)throw new Error('no endpoint');
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),6000);
-  let r=await fetch(`${base}/${counted?'get':'hit'}/${ns}/${key}`,{signal:ctl?ctl.signal:undefined});
-  if(!r.ok&&counted)r=await fetch(`${base}/hit/${ns}/${key}`,{signal:ctl?ctl.signal:undefined});
-  clearTimeout(tm);
-  if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();if(typeof j.value!=='number')throw new Error('bad json');
-  visN=j.value;try{sessionStorage.setItem('gm_visit_counted','1')}catch(e){}
- }catch(e){
-  let n=0;try{n=(+localStorage.getItem('gm_visits_local')||0)+(counted?0:1);localStorage.setItem('gm_visits_local',String(n));sessionStorage.setItem('gm_visit_counted','1')}catch(_){n=counted?1:1}
-  visN=Math.max(1,n);
- }
- paintVisits();
-}
-
 /* ---------- 19. Horloge, langue, démarrage ---------- */
 function tick(){
  const d=new Date(),tz={timeZone:'Africa/Libreville'};
  let tm,dt;try{tm=d.toLocaleTimeString(LOC(),{...tz,hour:'2-digit',minute:'2-digit',second:'2-digit'});dt=d.toLocaleDateString(LOC(),{...tz,weekday:'short',day:'numeric',month:'short',year:'numeric'})}
  catch(e){tm=d.toLocaleTimeString(LOC());dt=d.toLocaleDateString(LOC())}
  $$('.clkTime').forEach(x=>x.textContent=tm);$$('.clkDate').forEach(x=>x.textContent=dt+' · '+T('time_zone'));
- paintVisits();
 }
 function applyI18n(){
  document.documentElement.lang=lang;
@@ -958,10 +922,13 @@ function setLang(l){
  if($('#drw'))openDrawer();tick();
 }
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toastBox').append(t);setTimeout(()=>t.remove(),3200)}
-function avatar(){const u=me();const b=$('#bAvatar');if(u&&u.photo)b.innerHTML=`<img src="${esc(u.photo)}" alt="">`;else b.textContent=u?pubName(u).trim()[0].toUpperCase():'?'}
+function avatar(){const u=me();const b=$('#bAvatar');if(u&&u.photo)b.innerHTML=`<img src="${esc(u.photo)}" alt="">`;else b.textContent=u?pubName(u).trim()[0].toUpperCase():'?';adminBtn(u)}
+/* Bouton « Admin » : affiché seulement si le serveur confirme que le compte connecté est administrateur */
+let admChk=0;
+function adminBtn(u){const el=$('#bAdmin');if(!el)return;el.classList.add('hide');if(!u||!GM.DB.on)return;const k=++admChk;GM.DB.isAdmin().then(ok=>{if(k===admChk&&ok&&me())el.classList.remove('hide')})}
 
 $('#yr').textContent=new Date().getFullYear();
-applyI18n();GM.DB.rights();reload();renderHome();renderNews();renderPartners();avatar();fromHash();tick();setInterval(tick,1000);initVisits();chatBadge();
+applyI18n();GM.DB.rights();reload();renderHome();renderNews();renderPartners();avatar();fromHash();tick();setInterval(tick,1000);chatBadge();
 /* Mode Supabase : on recharge les données depuis la base, puis on réaffiche */
 GM.DB.init().then(async on=>{if(!on)return;await Promise.all(['users','ups','chat','tx','sreq'].map(k=>GM.DB.pull(k)));await GM.DB.pullSettings();GM.DB.rights();reload();avatar();renderHome();if(curView!=='vHome')show(curView,false);chatBadge()});
 }
